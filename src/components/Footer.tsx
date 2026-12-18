@@ -128,11 +128,22 @@ export function Footer() {
         </div>
       </div>
 
-      {/* SEO directory, tidy & collapsible */}
-      <div className="container-x relative mt-14 grid gap-3 md:grid-cols-3">
-        <Directory title="Gym trainer jobs by city" items={POPULAR_CITIES.map((c) => [`Jobs in ${c.city}`, `/gym-trainer-jobs/${slugify(c.state)}/${slugify(c.city)}`])} />
-        <Directory title="Hire trainers by specialization" items={SPECIALIZATIONS.map((s) => [s, `/trainers?spec=${encodeURIComponent(s)}`])} />
-        <Directory title="Trainers by state" items={STATES.map((s) => [s, `/gym-trainers/${slugify(s)}`])} />
+      {/* Quick links as chips */}
+      <div className="container-x relative mt-14 space-y-7 border-t border-white/10 pt-10">
+        <ChipRow title="Gym trainer jobs by city">
+          {POPULAR_CITIES.map((c) => <Link key={c.city} className={CHIP} href={`/gym-trainer-jobs/${slugify(c.state)}/${slugify(c.city)}`}><MapPin size={11} className="text-brand" /> {c.city}</Link>)}
+        </ChipRow>
+        <ChipRow title="Hire trainers by specialization">
+          {SPECIALIZATIONS.slice(0, 14).map((s) => <Link key={s} className={CHIP} href={`/trainers?spec=${encodeURIComponent(s)}`}>{s}</Link>)}
+        </ChipRow>
+        <details className="group">
+          <summary className="flex w-fit cursor-pointer list-none items-center gap-2 text-[11px] font-bold uppercase tracking-[0.18em] text-brand">
+            Trainers by state <ChevronDown size={14} className="transition group-open:rotate-180" />
+          </summary>
+          <div className="mt-3 flex flex-wrap gap-2">
+            {STATES.map((s) => <Link key={s} className={CHIP} href={`/gym-trainers/${slugify(s)}`}>{s}</Link>)}
+          </div>
+        </details>
       </div>
 
       {/* Giant wordmark */}
@@ -177,17 +188,14 @@ function Door({ href, label, title, points, preview, accent }: { href: string; l
   );
 }
 
-function Directory({ title, items }: { title: string; items: [string, string][] }) {
+const CHIP = "inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[.04] px-3.5 py-1.5 text-xs text-slate-300 transition hover:-translate-y-px hover:border-brand/60 hover:bg-brand/10 hover:text-white";
+
+function ChipRow({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <details className="group rounded-2xl border border-white/10 bg-white/[.02] open:bg-white/[.04]">
-      <summary className="flex cursor-pointer list-none items-center justify-between px-5 py-4 text-sm font-semibold text-white">
-        {title}
-        <ChevronDown size={16} className="text-slate-500 transition group-open:rotate-180" />
-      </summary>
-      <ul className="grid grid-cols-2 gap-x-4 gap-y-2 px-5 pb-5 text-xs">
-        {items.map(([l, h]) => <li key={h}><Link href={h} className="text-slate-400 hover:text-white">{l}</Link></li>)}
-      </ul>
-    </details>
+    <div>
+      <h3 className="mb-3 text-[11px] font-bold uppercase tracking-[0.18em] text-brand">{title}</h3>
+      <div className="flex flex-wrap gap-2">{children}</div>
+    </div>
   );
 }
 

@@ -53,9 +53,13 @@ enum PaymentStatus {
 
 model User {
   id           String   @id @default(cuid())
-  email        String   @unique
-  phone        String?
-  passwordHash String
+  /// Optional for trainers/gyms (they sign in with mobile + OTP). Required for admins.
+  email           String?   @unique
+  /// 10 digit Indian mobile number, used to sign in with OTP.
+  phone           String?   @unique
+  phoneVerifiedAt DateTime?
+  /// Only admins sign in with a password.
+  passwordHash    String?
   role         Role
   name         String
   isBlocked    Boolean  @default(false)
@@ -246,4 +250,25 @@ model Setting {
   key       String   @id
   value     String
   updatedAt DateTime @updatedAt
+}
+
+enum OtpPurpose {
+  LOGIN
+  SIGNUP
+}
+
+/// One-time passwords sent by SMS. Only a hash of the code is stored.
+model OtpCode {
+  id         String     @id @default(cuid())
+  phone      String
+  purpose    OtpPurpose
+  codeHash   String
+  attempts   Int        @default(0)
+  expiresAt  DateTime
+  consumedAt DateTime?
+  ip         String?
+  createdAt  DateTime   @default(now())
+
+  @@index([phone, purpose, createdAt])
+  @@index([ip, createdAt])
 }

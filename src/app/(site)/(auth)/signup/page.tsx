@@ -15,7 +15,7 @@ export default async function SignupPage({ searchParams }: { searchParams: Promi
   return (
     <>
       <h1 className="h-display mb-1 text-3xl">Join for free</h1>
-      <p className="mb-6 text-sm text-muted">Takes under 2 minutes. No card needed.</p>
+      <p className="mb-6 text-sm text-muted">Your mobile number is verified by OTP. No password needed.</p>
       <SignupForm defaultRole={role === "gym" ? "GYM" : "TRAINER"} />
     </>
   );

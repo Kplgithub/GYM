@@ -29,7 +29,7 @@ export default async function TrainerOnboarding({ searchParams }: { searchParams
       <h1 className="h-display text-3xl sm:text-4xl">{TITLES[step - 1][0]}</h1>
       <p className="mb-8 mt-2 text-muted">{TITLES[step - 1][1]}</p>
       <div className="card p-5 sm:p-8">
-        {step === 1 && <BasicsForm {...props} defaults={{ name: user.name, phone: user.phone, email: user.email }} />}
+        {step === 1 && <BasicsForm {...props} defaults={{ name: user.name, phone: user.phone, email: user.email ?? "" }} />}
         {step === 2 && <LocationForm {...props} />}
         {step === 3 && <BodyForm {...props} />}
         {step === 4 && <SkillsForm {...props} />}

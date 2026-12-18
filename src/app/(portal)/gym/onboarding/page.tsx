@@ -13,7 +13,7 @@ export default async function GymOnboarding() {
       <h1 className="h-display text-3xl sm:text-4xl">Register your gym</h1>
       <p className="mb-8 mt-2 text-muted">Add your gym once. Then post vacancies and find trainers in your area.</p>
       <div className="card p-5 sm:p-8">
-        <GymForm g={user.gym} mode="onboard" defaults={{ name: user.name, phone: user.phone, email: user.email }} />
+        <GymForm g={user.gym} mode="onboard" defaults={{ name: user.name, phone: user.phone, email: user.email ?? "" }} />
       </div>
     </div>
   );

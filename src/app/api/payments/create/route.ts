@@ -44,6 +44,6 @@ export async function POST(req: Request) {
     orderId: order.id,
     amount: payment.amountPaise,
     paymentId: payment.id,
-    prefill: { name: user.name, email: user.email, contact: user.phone ?? "" },
+    prefill: { name: user.name, email: user.email ?? "", contact: user.phone ?? "" },
   });
 }

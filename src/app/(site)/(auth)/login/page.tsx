@@ -11,7 +11,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
   return (
     <>
       <h1 className="h-display mb-1 text-3xl">Welcome back</h1>
-      <p className="mb-6 text-sm text-muted">Log in to your trainer or gym account.</p>
+      <p className="mb-6 text-sm text-muted">Log in with your mobile number. We will send you an OTP.</p>
       <LoginForm next={next} />
     </>
   );

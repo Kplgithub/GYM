@@ -15,7 +15,7 @@ export default async function GymProfilePage() {
         <Link href={`/gyms/${gym.slug}`} className="link text-sm">View public page →</Link>
       </div>
       <div className="card max-w-3xl p-5 sm:p-8">
-        <GymForm g={gym} mode="edit" defaults={{ name: user.name, phone: user.phone, email: user.email }} />
+        <GymForm g={gym} mode="edit" defaults={{ name: user.name, phone: user.phone, email: user.email ?? "" }} />
       </div>
     </div>
   );

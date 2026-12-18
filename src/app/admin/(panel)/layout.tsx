@@ -8,7 +8,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   const admin = await requireAdmin();
   return (
     <div className="theme-admin min-h-dvh bg-ink lg:flex">
-      <AdminSidebar email={admin.email} />
+      <AdminSidebar email={admin.email ?? ""} />
       <div className="min-w-0 flex-1">
         <div className="hidden h-14 items-center justify-between border-b border-line bg-white px-8 text-sm lg:flex">
           <span className="font-semibold text-soft">Admin console</span>

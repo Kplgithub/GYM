@@ -11,7 +11,7 @@ export default function Terms() {
       <h2>Accounts</h2>
       <ul>
         <li>You must give true information, including real photos and body stats.</li>
-        <li>You are responsible for keeping your password safe.</li>
+        <li>You sign in with a one-time password (OTP) sent to your mobile number. Do not share an OTP with anyone.</li>
         <li>We may suspend accounts that post fake, offensive or misleading content.</li>
       </ul>
       <h2>Job posts and hiring</h2>

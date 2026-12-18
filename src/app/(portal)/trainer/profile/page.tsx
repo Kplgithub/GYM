@@ -29,7 +29,7 @@ export default async function EditTrainer({ searchParams }: { searchParams: Prom
       </div>
       {sp.saved && <p className="mb-4 rounded-xl bg-brand/10 px-4 py-2.5 text-sm text-brand ring-1 ring-brand/30">Saved ✓</p>}
       <div className="card max-w-3xl p-5 sm:p-8">
-        {tab === 1 && <BasicsForm {...props} defaults={{ name: user.name, phone: user.phone, email: user.email }} />}
+        {tab === 1 && <BasicsForm {...props} defaults={{ name: user.name, phone: user.phone, email: user.email ?? "" }} />}
         {tab === 2 && <LocationForm {...props} />}
         {tab === 3 && <BodyForm {...props} />}
         {tab === 4 && <SkillsForm {...props} />}

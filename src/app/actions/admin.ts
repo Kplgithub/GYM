@@ -82,7 +82,7 @@ export async function changeAdminPassword(_: FormState, fd: FormData): Promise<F
   const admin = await requireAdmin();
   const current = String(fd.get("current") || "");
   const next = String(fd.get("next") || "");
-  if (!(await verifyPassword(current, admin.passwordHash))) return { error: "Current password is wrong" };
+  if (!admin.passwordHash || !(await verifyPassword(current, admin.passwordHash))) return { error: "Current password is wrong" };
   if (next.length < 10) return { error: "New password must be at least 10 characters" };
   await db.user.update({ where: { id: admin.id }, data: { passwordHash: await hashPassword(next) } });
   return { ok: "Password changed" };

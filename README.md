@@ -51,7 +51,20 @@ npm run db:demo             # optional demo trainers, gyms and jobs
 npm run dev
 ```
 
-Demo logins (after `db:demo`): `demo.trainer1@example.com` / `demo.gym1@example.com`, password `Demo@1234`.
+Trainers and gyms sign in with their **mobile number + OTP** (no password). The mobile number is mandatory at signup and verified by OTP. Only the admin uses email + password.
+
+Demo logins (after `db:demo`): trainer mobile `9810000000`, gym mobile `9720000000`. In development the OTP is shown on screen (OTP test mode).
+
+### SMS / OTP setup
+
+| Env | Meaning |
+| --- | --- |
+| `SMS_PROVIDER` | `msg91` or `fast2sms` |
+| `MSG91_AUTH_KEY`, `MSG91_TEMPLATE_ID` | MSG91 Flow API. The template must be DLT approved and contain the `##otp##` variable (`MSG91_OTP_VAR` to rename). |
+| `FAST2SMS_API_KEY` | Fast2SMS OTP route |
+| `OTP_TEST_MODE` | `true` on a staging server to show the OTP on screen instead of sending SMS. Never on live. |
+
+OTPs are 6 digits, valid for 5 minutes, hashed in the database, 5 wrong tries max, resend after 30 s, max 5 per number and 20 per IP per hour.
 
 Without Razorpay keys, payments run in **test mode** in development (a confirm box simulates success).
 

@@ -10,7 +10,7 @@ export default function Privacy() {
       <p>This policy explains what information {SITE_NAME} collects and how it is used.</p>
       <h2>Information we collect</h2>
       <ul>
-        <li>Account details: name, email, mobile number and password (stored encrypted).</li>
+        <li>Account details: name, mobile number (verified by OTP) and email if you give one.</li>
         <li>Trainer profile: photos, gender, date of birth, height, weight, body measurements, skills, certifications and location.</li>
         <li>Gym profile: gym name, address, contact person, phone, email and photos.</li>
         <li>Payments are processed by Razorpay. We store the payment reference, not your card or UPI details.</li>

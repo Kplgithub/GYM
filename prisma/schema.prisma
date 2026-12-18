@@ -1,0 +1,249 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  TRAINER
+  GYM
+  ADMIN
+}
+
+enum Gender {
+  MALE
+  FEMALE
+  OTHER
+}
+
+enum EmploymentType {
+  FULL_TIME
+  PART_TIME
+  FREELANCE
+  CONTRACT
+}
+
+enum JobStatus {
+  PENDING_PAYMENT
+  ACTIVE
+  CLOSED
+  EXPIRED
+}
+
+enum ApplicationStatus {
+  APPLIED
+  SHORTLISTED
+  REJECTED
+  HIRED
+}
+
+enum PaymentPurpose {
+  TRAINER_PREMIUM
+  JOB_POST
+}
+
+enum PaymentStatus {
+  CREATED
+  PAID
+  FAILED
+}
+
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  phone        String?
+  passwordHash String
+  role         Role
+  name         String
+  isBlocked    Boolean  @default(false)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  trainer  TrainerProfile?
+  gym      GymProfile?
+  payments Payment[]
+}
+
+model TrainerProfile {
+  id                 String          @id @default(cuid())
+  userId             String          @unique
+  user               User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  slug               String          @unique
+  fullName           String
+  gender             Gender?
+  dateOfBirth        DateTime?
+  headline           String?
+  bio                String?
+  experienceYears    Int             @default(0)
+  specializations    String[]
+  certifications     String[]
+  languages          String[]
+  heightCm           Float?
+  weightKg           Float?
+  bmi                Float?
+  bodyFatPct         Float?
+  chestIn            Float?
+  waistIn            Float?
+  bicepsIn           Float?
+  profilePhoto       String?
+  phone              String?
+  whatsapp           String?
+  contactEmail       String?
+  instagram          String?
+  country            String          @default("India")
+  state              String?
+  city               String?
+  area               String?
+  pincode            String?
+  stateSlug          String?
+  citySlug           String?
+  areaSlug           String?
+  openToWork         Boolean         @default(true)
+  preferredType      EmploymentType?
+  expectedSalaryMin  Int?
+  expectedSalaryMax  Int?
+  onboardingStep     Int             @default(1)
+  onboardingComplete Boolean         @default(false)
+  isVerified         Boolean         @default(false)
+  isHidden           Boolean         @default(false)
+  premiumUntil       DateTime?
+  createdAt          DateTime        @default(now())
+  updatedAt          DateTime        @updatedAt
+
+  photos       TrainerPhoto[]
+  applications Application[]
+
+  @@index([stateSlug, citySlug, areaSlug])
+  @@index([openToWork, onboardingComplete])
+}
+
+model TrainerPhoto {
+  id        String         @id @default(cuid())
+  trainerId String
+  trainer   TrainerProfile @relation(fields: [trainerId], references: [id], onDelete: Cascade)
+  url       String
+  caption   String?
+  order     Int            @default(0)
+  createdAt DateTime       @default(now())
+
+  @@index([trainerId])
+}
+
+model GymProfile {
+  id                 String   @id @default(cuid())
+  userId             String   @unique
+  user               User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  slug               String   @unique
+  name               String
+  description        String?
+  logo               String?
+  coverPhoto         String?
+  contactName        String?
+  phone              String?
+  contactEmail       String?
+  website            String?
+  address            String?
+  country            String   @default("India")
+  state              String?
+  city               String?
+  area               String?
+  pincode            String?
+  stateSlug          String?
+  citySlug           String?
+  areaSlug           String?
+  facilities         String[]
+  memberCount        Int?
+  establishedYear    Int?
+  onboardingComplete Boolean  @default(false)
+  isVerified         Boolean  @default(false)
+  isHidden           Boolean  @default(false)
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  jobs Job[]
+
+  @@index([stateSlug, citySlug, areaSlug])
+}
+
+model Job {
+  id              String         @id @default(cuid())
+  gymId           String
+  gym             GymProfile     @relation(fields: [gymId], references: [id], onDelete: Cascade)
+  slug            String         @unique
+  title           String
+  roleType        String
+  description     String
+  employmentType  EmploymentType @default(FULL_TIME)
+  salaryMin       Int?
+  salaryMax       Int?
+  experienceMin   Int            @default(0)
+  genderPref      Gender?
+  openings        Int            @default(1)
+  shiftTiming     String?
+  requirements    String[]
+  benefits        String[]
+  country         String         @default("India")
+  state           String
+  city            String
+  area            String?
+  stateSlug       String
+  citySlug        String
+  areaSlug        String?
+  status          JobStatus      @default(PENDING_PAYMENT)
+  isPaid          Boolean        @default(false)
+  publishedAt     DateTime?
+  expiresAt       DateTime?
+  views           Int            @default(0)
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
+
+  applications Application[]
+  payments     Payment[]
+
+  @@index([status, stateSlug, citySlug, areaSlug])
+  @@index([gymId])
+}
+
+model Application {
+  id        String            @id @default(cuid())
+  jobId     String
+  job       Job               @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  trainerId String
+  trainer   TrainerProfile    @relation(fields: [trainerId], references: [id], onDelete: Cascade)
+  coverNote String?
+  status    ApplicationStatus @default(APPLIED)
+  createdAt DateTime          @default(now())
+  updatedAt DateTime          @updatedAt
+
+  @@unique([jobId, trainerId])
+  @@index([trainerId])
+}
+
+model Payment {
+  id                String         @id @default(cuid())
+  userId            String
+  user              User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  purpose           PaymentPurpose
+  amountPaise       Int
+  currency          String         @default("INR")
+  status            PaymentStatus  @default(CREATED)
+  razorpayOrderId   String?        @unique
+  razorpayPaymentId String?
+  jobId             String?
+  job               Job?           @relation(fields: [jobId], references: [id], onDelete: SetNull)
+  periodDays        Int            @default(30)
+  createdAt         DateTime       @default(now())
+  updatedAt         DateTime       @updatedAt
+
+  @@index([userId])
+  @@index([status])
+}
+
+model Setting {
+  key       String   @id
+  value     String
+  updatedAt DateTime @updatedAt
+}

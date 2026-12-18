@@ -1,0 +1,101 @@
+@import "tailwindcss";
+
+@theme {
+  --color-ink: #0a0a0c;
+  --color-coal: #111115;
+  --color-panel: #17171c;
+  --color-line: #26262e;
+  --color-muted: #9a9aa6;
+  --color-soft: #c9c9d2;
+  --color-lime: #d4ff3a;
+  --color-lime-dark: #b6e21c;
+  --color-ember: #ff6b3d;
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-display), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+}
+
+html {
+  background: var(--color-ink);
+  color: #f4f4f6;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  font-family: var(--font-sans);
+  min-height: 100dvh;
+}
+
+::selection {
+  background: var(--color-lime);
+  color: #000;
+}
+
+@utility container-x {
+    @apply mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8;
+}
+
+@utility h-display {
+    font-family: var(--font-display);
+    @apply font-extrabold tracking-tight;
+}
+
+@utility btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold transition duration-150 select-none disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lime;
+}
+
+@utility btn-primary {
+    @apply btn bg-lime text-black hover:bg-lime-dark shadow-[0_0_0_1px_rgba(212,255,58,.3),0_8px_30px_-8px_rgba(212,255,58,.5)];
+}
+
+@utility btn-ghost {
+    @apply btn border border-line bg-white/[.03] text-white hover:bg-white/[.08];
+}
+
+@utility btn-danger {
+    @apply btn bg-red-500/15 text-red-300 border border-red-500/30 hover:bg-red-500/25;
+}
+
+@utility btn-sm {
+    @apply px-3.5 py-1.5 text-xs;
+}
+
+@utility card {
+    @apply rounded-2xl border border-line bg-panel/80;
+}
+
+@utility label {
+    @apply mb-1.5 block text-xs font-semibold uppercase tracking-wider text-muted;
+}
+
+@utility input {
+    @apply w-full rounded-xl border border-line bg-coal px-3.5 py-2.5 text-sm text-white placeholder:text-zinc-500 outline-none transition focus:border-lime/70 focus:ring-2 focus:ring-lime/20;
+}
+
+@utility chip {
+    @apply inline-flex items-center gap-1 rounded-full border border-line bg-white/[.04] px-2.5 py-1 text-xs text-soft;
+}
+
+@utility chip-lime {
+    @apply inline-flex items-center gap-1 rounded-full bg-lime/15 px-2.5 py-1 text-xs font-semibold text-lime ring-1 ring-lime/30;
+}
+
+@utility link {
+    @apply text-lime underline-offset-4 hover:underline;
+}
+
+.prose-dark p {
+    @apply mb-3 leading-relaxed text-soft;
+}
+
+select.input {
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='none' stroke='%239a9aa6' stroke-width='2'%3E%3Cpath d='m3 4.5 3 3 3-3'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.9rem center;
+  padding-right: 2.25rem;
+}
+
+.grain {
+  background-image: radial-gradient(circle at 20% 0%, rgba(212, 255, 58, 0.12), transparent 40%),
+    radial-gradient(circle at 90% 20%, rgba(255, 107, 61, 0.1), transparent 35%);
+}

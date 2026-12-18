@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { ArrowUpRight, BadgeCheck, Building2, ChevronDown, Dumbbell, Mail, MapPin } from "lucide-react";
 import { POPULAR_CITIES, STATES } from "@/lib/india";
@@ -29,9 +30,9 @@ export function Footer() {
             points={["Free profile with physique & BMI", "Open to work badge", "Apply in one tap"]}
             preview={
               <div className="w-52 rotate-3 rounded-2xl bg-white p-3 text-fg shadow-2xl transition duration-500 group-hover:rotate-0">
-                <div className="relative h-28 rounded-xl bg-gradient-to-br from-slate-200 to-slate-300">
-                  <span className="absolute left-2 top-2 inline-flex items-center gap-1 rounded-full bg-work px-2 py-0.5 text-[9px] font-bold uppercase text-white"><span className="h-1.5 w-1.5 rounded-full bg-white" /> Open to work</span>
-                  <Dumbbell className="absolute left-1/2 top-1/2 h-10 w-10 -translate-x-1/2 -translate-y-1/2 text-slate-400" />
+                <div className="relative h-28 overflow-hidden rounded-xl bg-slate-200">
+                  <Image src="/images/trainers/aman.webp" alt="" fill unoptimized sizes="200px" className="object-cover object-top" />
+                  <span className="absolute left-2 top-2 z-10 inline-flex items-center gap-1 rounded-full bg-work px-2 py-0.5 text-[9px] font-bold uppercase text-white"><span className="h-1.5 w-1.5 rounded-full bg-white" /> Open to work</span>
                 </div>
                 <p className="mt-2 flex items-center gap-1 text-sm font-bold">Your name <BadgeCheck size={13} className="text-sky-500" /></p>
                 <div className="mt-1.5 grid grid-cols-3 gap-1 text-center text-[10px]">
@@ -53,7 +54,7 @@ export function Footer() {
                 {["Personal Trainer", "Yoga Instructor"].map((t, i) => (
                   <div key={t} className="rounded-2xl bg-white p-3 text-fg shadow-2xl">
                     <div className="flex items-center gap-2">
-                      <span className="grid h-8 w-8 place-items-center rounded-lg bg-brand/10 text-xs font-black text-brand">{t[0]}</span>
+                      <span className="relative h-8 w-8 shrink-0 overflow-hidden rounded-lg bg-slate-200"><Image src={`/images/gyms/gym-${i + 1}-logo.webp`} alt="" fill unoptimized sizes="32px" className="object-cover" /></span>
                       <div className="min-w-0">
                         <p className="truncate text-xs font-bold">{t}</p>
                         <p className="flex items-center gap-1 text-[10px] text-muted"><MapPin size={9} /> {i ? "Bandra, Mumbai" : "Saket, Delhi"}</p>

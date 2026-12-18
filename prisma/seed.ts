@@ -41,7 +41,18 @@ async function main() {
     const h = female ? 160 + (i % 8) : 170 + (i % 12);
     const w = female ? 54 + (i % 7) : 70 + (i % 15);
     const e = `demo.trainer${i + 1}@example.com`;
-    if (await db.user.findUnique({ where: { email: e } })) continue;
+    const first = n.split(" ")[0].toLowerCase();
+    const photo = `/images/trainers/${first}.webp`;
+    const gallery = [photo, ...(female ? ["/images/trainers/physique-f-1.webp", "/images/trainers/physique-f-2.webp"] : ["/images/trainers/physique-m-1.webp", "/images/trainers/physique-m-2.webp", "/images/trainers/physique-m-3.webp"])];
+    const existing = await db.user.findUnique({ where: { email: e }, include: { trainer: { include: { photos: true } } } });
+    if (existing) {
+      // Backfill real photos on demo rows created before images were added.
+      if (existing.trainer && !existing.trainer.profilePhoto) {
+        await db.trainerProfile.update({ where: { id: existing.trainer.id }, data: { profilePhoto: photo } });
+        if (!existing.trainer.photos.length) await db.trainerPhoto.createMany({ data: gallery.map((url, order) => ({ trainerId: existing.trainer!.id, url, order })) });
+      }
+      continue;
+    }
     await db.user.create({
       data: {
         email: e, name: n, phone: `98${String(10000000 + i * 1234567).slice(0, 8)}`, role: "TRAINER", passwordHash: pw,
@@ -56,6 +67,7 @@ async function main() {
             state, city, area, stateSlug: slug(state), citySlug: slug(city), areaSlug: slug(area),
             openToWork: i % 3 !== 2, preferredType: "FULL_TIME", expectedSalaryMin: 18000 + i * 1000, expectedSalaryMax: 30000 + i * 1500,
             onboardingComplete: true, onboardingStep: 6, isVerified: i % 2 === 0,
+            profilePhoto: photo, photos: { create: gallery.map((url, order) => ({ url, order })) },
           },
         },
       },
@@ -65,7 +77,13 @@ async function main() {
   for (const [i, g] of gyms.entries()) {
     const [state, city, area] = places[i % places.length];
     const e = `demo.gym${i + 1}@example.com`;
-    if (await db.user.findUnique({ where: { email: e } })) continue;
+    const cover = `/images/gyms/gym-${i + 1}.webp`;
+    const logo = `/images/gyms/gym-${i + 1}-logo.webp`;
+    const existingGym = await db.user.findUnique({ where: { email: e }, include: { gym: true } });
+    if (existingGym) {
+      if (existingGym.gym && !existingGym.gym.coverPhoto) await db.gymProfile.update({ where: { id: existingGym.gym.id }, data: { coverPhoto: cover, logo } });
+      continue;
+    }
     const user = await db.user.create({
       data: {
         email: e, name: `${g} Owner`, phone: `97${String(20000000 + i * 7654321).slice(0, 8)}`, role: "GYM", passwordHash: pw,
@@ -75,7 +93,7 @@ async function main() {
             contactName: "Manager", phone: `97${String(20000000 + i * 7654321).slice(0, 8)}`, contactEmail: e, address: `Main Road, ${area}`,
             state, city, area, stateSlug: slug(state), citySlug: slug(city), areaSlug: slug(area),
             facilities: ["Cardio Zone", "Free Weights", "Strength Machines", "AC", "Locker Rooms"], memberCount: 300 + i * 150, establishedYear: 2012 + i,
-            onboardingComplete: true, isVerified: i % 2 === 0,
+            onboardingComplete: true, isVerified: i % 2 === 0, coverPhoto: cover, logo,
           },
         },
       },

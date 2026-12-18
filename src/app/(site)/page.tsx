@@ -1,3 +1,4 @@
+import Image from "next/image";
 import type { Metadata } from "next";
 import Link from "next/link";
 import {
@@ -160,12 +161,12 @@ export default async function Home() {
         <div className="container-x">
           <Head eyebrow="How it works" title="Built for both sides of the gym floor" center />
           <div className="grid gap-6 lg:grid-cols-2">
-            <HowCard icon={<Dumbbell />} title="For trainers" href="/signup?role=trainer" cta="Create trainer profile" steps={[
+            <HowCard icon={<Dumbbell />} image="/images/site/coaching.webp" title="For trainers" href="/signup?role=trainer" cta="Create trainer profile" steps={[
               [Camera, "Onboard free", "Add physique photos, height, weight, BMI, skills and your area."],
               [BadgeCheck, "Turn on Open to work", "Your profile gets a green badge so gyms know you're available."],
               [Send, "Apply in one tap", "Apply to gyms near you. They see your full profile and call you."],
             ]} />
-            <HowCard icon={<Building2 />} title="For gyms" href="/signup?role=gym" cta="Register your gym" dark steps={[
+            <HowCard icon={<Building2 />} image="/images/gyms/gym-3.webp" title="For gyms" href="/signup?role=gym" cta="Register your gym" dark steps={[
               [ShieldCheck, "Register your gym", "Add your gym, location and facilities in two minutes."],
               [Search, "Search local trainers", "Filter by area, city, specialization, gender and experience."],
               [Users, "Post a vacancy", "Get applicants with physique, stats, phone and email. Hire fast."],
@@ -214,7 +215,7 @@ export default async function Home() {
           </div>
           <div className="rounded-3xl bg-white p-5 text-fg shadow-2xl sm:p-6">
             <div className="flex items-center gap-4">
-              <div className="grid h-20 w-20 place-items-center rounded-2xl bg-gradient-to-br from-slate-200 to-slate-300"><Dumbbell className="text-slate-500" /></div>
+              <div className="relative h-20 w-20 shrink-0 overflow-hidden rounded-2xl bg-slate-200"><Image src="/images/trainers/rahul.webp" alt="Trainer profile photo" fill unoptimized sizes="80px" className="object-cover" /></div>
               <div>
                 <OpenToWorkBadge small />
                 <p className="mt-1 flex items-center gap-1 text-lg font-bold">Rahul Sharma <BadgeCheck size={16} className="text-sky-500" /></p>
@@ -230,7 +231,9 @@ export default async function Home() {
               {["Strength & Conditioning", "Weight Loss", "ACE", "K11"].map((c) => <span key={c} className="chip">{c}</span>)}
             </div>
             <div className="mt-5 grid grid-cols-3 gap-2">
-              {[0, 1, 2].map((i) => <div key={i} className="aspect-[3/4] rounded-xl bg-gradient-to-br from-slate-100 to-slate-200" />)}
+              {["physique-m-1", "physique-m-2", "physique-m-3"].map((f) => (
+                <div key={f} className="relative aspect-[3/4] overflow-hidden rounded-xl bg-slate-200"><Image src={`/images/trainers/${f}.webp`} alt="Physique photo" fill unoptimized sizes="160px" className="object-cover" /></div>
+              ))}
             </div>
           </div>
         </div>
@@ -336,11 +339,17 @@ export default async function Home() {
               <Link href="/trainers" className="btn-ghost">Browse trainers</Link>
             </div>
           </div>
+          <div>
+          <div className="relative mb-4 aspect-[16/9] overflow-hidden rounded-3xl bg-slate-200">
+            <Image src="/images/site/gym-owners.webp" alt="Gym owner hiring a trainer" fill unoptimized sizes="(max-width: 1024px) 100vw, 560px" className="object-cover" />
+            <span className="absolute bottom-3 left-3 inline-flex items-center gap-1.5 rounded-full bg-white/95 px-3 py-1.5 text-xs font-bold text-fg shadow"><BadgeCheck size={14} className="text-work" /> Hired in 5 days</span>
+          </div>
           <ul className="grid gap-3 sm:grid-cols-2">
             {["Filter by area, city & state", "See physique photos & BMI", "Phone, WhatsApp & email of applicants", "Shortlist, hire or reject in one tap", "Open to work badge saves calls", "Free gym registration"].map((x) => (
               <li key={x} className="flex items-start gap-3 rounded-2xl bg-ink p-4 text-sm font-medium"><BadgeCheck size={18} className="mt-0.5 shrink-0 text-brand" /> {x}</li>
             ))}
           </ul>
+          </div>
         </div>
       </section>
 
@@ -368,9 +377,13 @@ function Head({ eyebrow, title, sub, link, center }: { eyebrow: string; title: s
   );
 }
 
-function HowCard({ icon, title, steps, href, cta, dark }: { icon: React.ReactNode; title: string; steps: [typeof Camera, string, string][]; href: string; cta: string; dark?: boolean }) {
+function HowCard({ icon, image, title, steps, href, cta, dark }: { icon: React.ReactNode; image: string; title: string; steps: [typeof Camera, string, string][]; href: string; cta: string; dark?: boolean }) {
   return (
     <div className={`relative overflow-hidden rounded-3xl p-7 sm:p-9 ${dark ? "bg-navy text-white" : "border border-line bg-ink"}`}>
+      <div className="relative -mx-7 -mt-7 mb-7 h-44 overflow-hidden sm:-mx-9 sm:-mt-9 sm:h-52">
+        <Image src={image} alt="" fill unoptimized sizes="(max-width: 1024px) 100vw, 600px" className="object-cover" />
+        <div className={`absolute inset-0 bg-gradient-to-t ${dark ? "from-navy" : "from-ink"} to-transparent`} />
+      </div>
       <div className="mb-7 flex items-center gap-3">
         <span className="grid h-11 w-11 place-items-center rounded-2xl bg-brand text-white">{icon}</span>
         <h3 className={`h-display text-2xl ${dark ? "!text-white" : ""}`}>{title}</h3>
@@ -393,16 +406,16 @@ function HowCard({ icon, title, steps, href, cta, dark }: { icon: React.ReactNod
 
 function MockCards() {
   const people = [
-    { n: "Rahul S.", c: "Andheri, Mumbai", s: ["5y", `5'11"`, "23.4"], pos: "left-0 top-12 -rotate-6" },
-    { n: "Priya K.", c: "Koramangala, Bengaluru", s: ["3y", `5'5"`, "21.0"], pos: "right-0 top-4 rotate-6" },
-    { n: "Aman V.", c: "Sector 29, Gurugram", s: ["7y", `6'0"`, "24.8"], pos: "left-1/2 top-36 -translate-x-1/2" },
+    { n: "Rahul S.", c: "Andheri, Mumbai", img: "rahul", s: ["5y", `5'11"`, "23.4"], pos: "left-0 top-12 -rotate-6" },
+    { n: "Priya K.", c: "Koramangala, Bengaluru", img: "priya", s: ["3y", `5'5"`, "21.0"], pos: "right-0 top-4 rotate-6" },
+    { n: "Aman V.", c: "Sector 29, Gurugram", img: "aman", s: ["7y", `6'0"`, "24.8"], pos: "left-1/2 top-36 -translate-x-1/2" },
   ];
   return (
     <>
       {people.map((p) => (
         <div key={p.n} className={`card absolute w-56 overflow-hidden ${p.pos}`}>
-          <div className="relative aspect-[4/5] bg-gradient-to-br from-slate-200 to-slate-300">
-            <Dumbbell className="absolute left-1/2 top-1/2 h-16 w-16 -translate-x-1/2 -translate-y-1/2 text-slate-400/60" />
+          <div className="relative aspect-[4/5] bg-slate-200">
+            <Image src={`/images/trainers/${p.img}.webp`} alt="" fill unoptimized priority sizes="224px" className="object-cover" />
             <div className="absolute left-3 top-3"><OpenToWorkBadge small /></div>
             <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/70 to-transparent p-4 text-white">
               <p className="font-bold">{p.n}</p>

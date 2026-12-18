@@ -21,13 +21,13 @@ export async function generateMetadata({ searchParams }: { searchParams: SP }): 
 
 export default async function JobsPage({ searchParams }: { searchParams: SP }) {
   const sp = await searchParams;
-  const { items, total, page, pages } = await searchJobs(sp);
+  const { items, page, pages } = await searchJobs(sp);
   return (
     <div className="container-x py-10">
       <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="h-display text-3xl sm:text-5xl">Gym trainer jobs</h1>
-          <p className="mt-2 text-muted">{total} open vacanc{total === 1 ? "y" : "ies"} from gyms across India.</p>
+          <p className="mt-2 text-muted">Latest vacancies from gyms across India. Apply directly and get a call.</p>
         </div>
         <Link href="/signup?role=gym" className="btn-ghost btn-sm">Are you a gym? Post a job</Link>
       </div>

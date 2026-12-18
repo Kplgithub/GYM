@@ -74,17 +74,11 @@ const FAQ = [
 ];
 
 export default async function Home() {
-  const [s, trainers, jobs, trainerCount, gymCount, jobCount, openCount, cityJobs] = await Promise.all([
+  const [s, trainers, jobs] = await Promise.all([
     getSettings(),
     db.trainerProfile.findMany({ where: { ...(await publicTrainerWhere()), openToWork: true }, select: trainerCardSelect, orderBy: [{ isVerified: "desc" }, { updatedAt: "desc" }], take: 8 }),
     db.job.findMany({ where: activeJobWhere(), include: jobCardInclude, orderBy: { publishedAt: "desc" }, take: 6 }),
-    db.trainerProfile.count({ where: { onboardingComplete: true } }),
-    db.gymProfile.count({ where: { onboardingComplete: true } }),
-    db.job.count({ where: activeJobWhere() }),
-    db.trainerProfile.count({ where: { onboardingComplete: true, openToWork: true } }),
-    db.job.groupBy({ by: ["citySlug"], where: activeJobWhere(), _count: true }),
   ]);
-  const jobsByCity = new Map(cityJobs.map((c) => [c.citySlug, c._count]));
   const hero = trainers.filter((t) => t.profilePhoto).slice(0, 3);
 
   return (
@@ -122,32 +116,29 @@ export default async function Home() {
             )}
             <div className="card absolute -left-2 bottom-6 flex items-center gap-3 px-4 py-3">
               <span className="grid h-9 w-9 place-items-center rounded-full bg-work/10 text-work"><BadgeCheck size={18} /></span>
-              <div className="text-xs"><b className="block text-sm text-fg">Hired in 3 days</b><span className="text-muted">Average time to first call</span></div>
+              <div className="text-xs"><b className="block text-sm text-fg">Phone stays private</b><span className="text-muted">Shared only with gyms</span></div>
             </div>
           </div>
         </div>
       </section>
 
-      {/* 2. Stats / trust */}
+      {/* 2. Trust strip */}
       <section className="border-y border-line bg-white">
         <div className="container-x grid grid-cols-2 gap-6 py-8 md:grid-cols-4">
-          {[
-            [trainerCount, "Trainers onboarded", Dumbbell],
-            [openCount, "Open to work now", BadgeCheck],
-            [gymCount, "Gyms hiring", Building2],
-            [jobCount, "Live vacancies", Send],
-          ].map(([n, l, Icon]) => {
-            const I = Icon as typeof Dumbbell;
-            return (
-              <div key={String(l)} className="flex items-center gap-3">
-                <span className="grid h-11 w-11 place-items-center rounded-2xl bg-brand/10 text-brand"><I size={20} /></span>
-                <div>
-                  <div className="h-display text-2xl sm:text-3xl">{Number(n).toLocaleString("en-IN")}</div>
-                  <div className="text-xs text-muted sm:text-sm">{String(l)}</div>
-                </div>
+          {([
+            [Sparkles, "Free onboarding", "For trainers and gyms"],
+            [BadgeCheck, "Verified profiles", "Real photos & stats"],
+            [MapPin, "Area-wise hiring", "Every city in India"],
+            [Lock, "Private contacts", "Shared only with gyms"],
+          ] as [typeof Dumbbell, string, string][]).map(([I, t, d]) => (
+            <div key={t} className="flex items-center gap-3">
+              <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-brand/10 text-brand"><I size={20} /></span>
+              <div>
+                <div className="font-bold leading-tight">{t}</div>
+                <div className="text-xs text-muted sm:text-sm">{d}</div>
               </div>
-            );
-          })}
+            </div>
+          ))}
         </div>
       </section>
 
@@ -165,7 +156,7 @@ export default async function Home() {
       </section>
 
       {/* 4. How it works */}
-      <section className="bg-white py-20">
+      <section id="how-it-works" className="scroll-mt-20 bg-white py-20">
         <div className="container-x">
           <Head eyebrow="How it works" title="Built for both sides of the gym floor" center />
           <div className="grid gap-6 lg:grid-cols-2">
@@ -261,12 +252,11 @@ export default async function Home() {
           <Head eyebrow="Near you" title="Gym jobs in popular cities" link={{ href: "/locations", label: "All locations" }} />
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
             {POPULAR_CITIES.slice(0, 12).map((c) => {
-              const n = jobsByCity.get(slugify(c.city)) ?? 0;
               return (
                 <Link key={c.city} href={`/gym-trainer-jobs/${slugify(c.state)}/${slugify(c.city)}`} className="group flex items-center justify-between rounded-2xl border border-line p-4 transition hover:border-brand/40 hover:bg-brand/[.03]">
                   <div>
                     <p className="font-semibold">{c.city}</p>
-                    <p className="text-xs text-muted">{n > 0 ? `${n} open job${n > 1 ? "s" : ""}` : c.state}</p>
+                    <p className="text-xs text-muted">{c.state}</p>
                   </div>
                   <ArrowRight size={16} className="text-muted transition group-hover:translate-x-0.5 group-hover:text-brand" />
                 </Link>
@@ -334,18 +324,23 @@ export default async function Home() {
         </div>
       </section>
 
-      {/* 14. CTA */}
-      <section className="container-x pt-20">
-        <div className="relative overflow-hidden rounded-[2rem] bg-brand px-6 py-14 text-center text-white sm:px-12 sm:py-20">
-          <div className="dots absolute inset-0 opacity-40" />
-          <div className="relative">
-            <h2 className="h-display text-3xl !text-white sm:text-5xl">Your next gym is one tap away.</h2>
-            <p className="mx-auto mt-3 max-w-lg text-white/85">Join fitness professionals and gyms hiring across India. Free to start.</p>
-            <div className="mt-8 flex flex-wrap justify-center gap-3">
-              <Link href="/signup?role=trainer" className="btn-dark">I&apos;m a trainer <ArrowRight size={16} /></Link>
-              <Link href="/signup?role=gym" className="btn border border-white/40 text-white hover:bg-white/10">I&apos;m hiring</Link>
+      {/* 14. For gym owners */}
+      <section className="container-x py-20">
+        <div className="grid items-center gap-10 rounded-[2rem] border border-line bg-white p-8 sm:p-12 lg:grid-cols-2">
+          <div>
+            <p className="text-xs font-bold uppercase tracking-[0.2em] text-brand">For gym owners</p>
+            <h2 className="h-display mt-3 text-3xl sm:text-4xl">Stop waiting for referrals. Hire this week.</h2>
+            <p className="mt-4 text-muted">Post one vacancy and trainers from your area apply with their photos, stats and contact details. Shortlist, call and hire from one dashboard.</p>
+            <div className="mt-7 flex flex-wrap gap-3">
+              <Link href="/signup?role=gym" className="btn-primary">Register your gym <ArrowRight size={16} /></Link>
+              <Link href="/trainers" className="btn-ghost">Browse trainers</Link>
             </div>
           </div>
+          <ul className="grid gap-3 sm:grid-cols-2">
+            {["Filter by area, city & state", "See physique photos & BMI", "Phone, WhatsApp & email of applicants", "Shortlist, hire or reject in one tap", "Open to work badge saves calls", "Free gym registration"].map((x) => (
+              <li key={x} className="flex items-start gap-3 rounded-2xl bg-ink p-4 text-sm font-medium"><BadgeCheck size={18} className="mt-0.5 shrink-0 text-brand" /> {x}</li>
+            ))}
+          </ul>
         </div>
       </section>
 

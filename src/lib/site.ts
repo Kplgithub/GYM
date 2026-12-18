@@ -7,3 +7,5 @@ export const SITE_DESCRIPTION =
 export const absoluteUrl = (path = "/") => `${SITE_URL}${path.startsWith("/") ? path : `/${path}`}`;
 
 export const imageUrl = (u?: string | null) => (!u ? undefined : u.startsWith("http") ? u : absoluteUrl(u));
+
+export const CONTACT_EMAIL = process.env.NEXT_PUBLIC_CONTACT_EMAIL || "hello@gymhire.in";

@@ -29,12 +29,12 @@ export async function locationMetadata(kind: Kind, segs: string[]): Promise<Meta
   const path = `${BASE[kind]}/${segs.join("/")}`;
   const title =
     kind === "jobs"
-      ? `Gym Trainer Jobs in ${place} — ${n > 0 ? `${n} Vacancies` : "Latest Openings"}`
-      : `Gym Trainers in ${place} — Hire Personal Trainers${n > 0 ? ` (${n})` : ""}`;
+      ? `Gym Trainer Jobs in ${place} — Latest Openings`
+      : `Gym Trainers in ${place} — Hire Personal Trainers`;
   const description =
     kind === "jobs"
-      ? `Find ${n > 0 ? n + " " : ""}gym trainer, personal trainer, yoga and zumba instructor jobs in ${place}. Apply directly to gyms near you on ${SITE_NAME}.`
-      : `Hire ${n > 0 ? n + " " : ""}certified gym trainers and personal trainers in ${place}. Compare physique, BMI, experience and specializations.`;
+      ? `Find gym trainer, personal trainer, yoga and zumba instructor jobs in ${place}. Apply directly to gyms near you on ${SITE_NAME}.`
+      : `Hire certified gym trainers and personal trainers in ${place}. Compare physique, BMI, experience and specializations.`;
   return {
     title,
     description,
@@ -51,7 +51,7 @@ export async function LocationLanding({ kind, segs }: { kind: Kind; segs: string
   const where = { stateSlug: l.stateSlug, ...(l.citySlug ? { citySlug: l.citySlug } : {}), ...(l.areaSlug ? { areaSlug: l.areaSlug } : {}) };
   const other: Kind = kind === "jobs" ? "trainers" : "jobs";
 
-  const [jobs, trainers, total, children] = await Promise.all([
+  const [jobs, trainers, , children] = await Promise.all([
     kind === "jobs" ? db.job.findMany({ where: { ...activeJobWhere(), ...where }, include: jobCardInclude, orderBy: { publishedAt: "desc" }, take: 30 }) : [],
     kind === "trainers"
       ? db.trainerProfile.findMany({ where: { ...(await publicTrainerWhere()), ...where }, select: trainerCardSelect, orderBy: [{ openToWork: "desc" }, { isVerified: "desc" }, { updatedAt: "desc" }], take: 32 })
@@ -73,13 +73,13 @@ export async function LocationLanding({ kind, segs }: { kind: Kind; segs: string
   const faqs =
     kind === "jobs"
       ? [
-          [`How many gym trainer jobs are open in ${place}?`, `There ${total === 1 ? "is" : "are"} currently ${total} active gym trainer vacanc${total === 1 ? "y" : "ies"} in ${place} on ${SITE_NAME}. New jobs are added daily by local gyms.`],
+          [`Are there gym trainer jobs in ${place}?`, `Gyms in ${place} post new trainer vacancies on ${SITE_NAME} regularly. Check this page for the latest openings or create your profile so gyms can find you.`],
           [`What is the salary of a gym trainer in ${l.city ?? l.state}?`, `Gym trainer salaries in ${l.city ?? l.state} typically range from ₹15,000 to ₹45,000 per month depending on experience and certifications, plus personal training incentives.`],
           [`How do I apply for a gym trainer job in ${place}?`, `Create a free trainer profile with your physique photos, height, weight and location, then apply to any gym in one tap. The gym sees your full profile and contacts you directly.`],
         ]
       : [
           [`How do I hire a gym trainer in ${place}?`, `Register your gym on ${SITE_NAME}, browse trainers in ${place} or post a vacancy. You'll see every trainer's physique, BMI, experience and contact details.`],
-          [`How many trainers are available in ${place}?`, `${total} trainer${total === 1 ? " is" : "s are"} listed in ${place} right now, many with the Open to work badge.`],
+          [`Can I find trainers available right now in ${place}?`, `Yes. Trainers who are looking for work show a green Open to work badge on their profile.`],
           [`Are trainers on ${SITE_NAME} certified?`, `Trainers list their certifications such as ACE, ACSM, K11, ISSA and REPs. Verified trainers carry a green badge.`],
         ];
 
@@ -90,8 +90,8 @@ export async function LocationLanding({ kind, segs }: { kind: Kind; segs: string
         <h1 className="h-display text-3xl sm:text-5xl">{h1}</h1>
         <p className="mt-3 text-muted">
           {kind === "jobs"
-            ? `${total} open vacanc${total === 1 ? "y" : "ies"} for personal trainers, floor trainers, yoga, zumba and CrossFit coaches at gyms in ${place}. Apply directly and get a call from the gym.`
-            : `${total} gym trainer${total === 1 ? "" : "s"} in ${place} with real physique photos, height, weight, BMI and experience. Hire the right trainer for your gym in days, not weeks.`}
+            ? `Open vacancies for personal trainers, floor trainers, yoga, zumba and CrossFit coaches at gyms in ${place}. Apply directly and get a call from the gym.`
+            : `Gym trainers in ${place} with real physique photos, height, weight, BMI and experience. Hire the right trainer for your gym in days, not weeks.`}
         </p>
         <div className="mt-5 flex flex-wrap gap-2">
           <Link href={kind === "jobs" ? "/signup?role=trainer" : "/signup?role=gym"} className="btn-primary btn-sm">

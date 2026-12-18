@@ -20,11 +20,11 @@ export async function generateMetadata({ searchParams }: { searchParams: SP }): 
 
 export default async function TrainersPage({ searchParams }: { searchParams: SP }) {
   const sp = await searchParams;
-  const { items, total, page, pages } = await searchTrainers(sp);
+  const { items, page, pages } = await searchTrainers(sp);
   return (
     <div className="container-x py-10">
       <h1 className="h-display text-3xl sm:text-5xl">Find gym trainers</h1>
-      <p className="mb-6 mt-2 text-muted">{total} trainer{total === 1 ? "" : "s"} ready to work. Filter by city, area and specialization.</p>
+      <p className="mb-6 mt-2 text-muted">Gym trainers ready to work. Filter by city, area and specialization.</p>
       <TrainerFilters v={sp} />
       <div className="mt-8">
         {items.length === 0 ? (

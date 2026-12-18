@@ -19,7 +19,13 @@ export const DEFAULT_SETTINGS: PricingSettings = {
 };
 
 export const getSettings = cache(async (): Promise<PricingSettings> => {
-  const rows = await db.setting.findMany();
+  let rows: { key: string; value: string }[] = [];
+  try {
+    rows = await db.setting.findMany();
+  } catch (e) {
+    // DB unreachable (e.g. during a build without DB access): fall back to defaults.
+    console.error("getSettings failed, using defaults", e instanceof Error ? e.message : e);
+  }
   const map = Object.fromEntries(rows.map((r) => [r.key, r.value]));
   return {
     pricingEnabled: map.pricingEnabled ? map.pricingEnabled === "true" : DEFAULT_SETTINGS.pricingEnabled,

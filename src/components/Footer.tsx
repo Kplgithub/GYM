@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowUpRight, BadgeCheck, ChevronDown, Dumbbell, Mail, MapPin } from "lucide-react";
+import { ArrowUpRight, BadgeCheck, Building2, ChevronDown, Dumbbell, Mail, MapPin } from "lucide-react";
 import { POPULAR_CITIES, STATES } from "@/lib/india";
 import { SPECIALIZATIONS } from "@/lib/constants";
 import { slugify } from "@/lib/slug";
@@ -72,19 +72,41 @@ export function Footer() {
       </div>
 
       {/* Links */}
-      <div className="container-x relative mt-20 grid gap-12 border-t border-white/10 pt-14 lg:grid-cols-[1.1fr_1.9fr]">
-        <div className="space-y-5">
-          <Logo light />
-          <p className="max-w-xs text-sm leading-relaxed text-slate-400">
-            India&apos;s hiring platform for the fitness industry. Trainers show what they&apos;re made of. Gyms hire the right fit, faster.
-          </p>
-          <a href={`mailto:${CONTACT_EMAIL}`} className="group inline-flex items-center gap-3 rounded-2xl border border-white/10 bg-white/[.03] px-4 py-3 text-sm transition hover:border-brand/50">
-            <span className="grid h-9 w-9 place-items-center rounded-xl bg-brand text-white"><Mail size={16} /></span>
-            <span><span className="block text-[11px] text-slate-500">Write to us</span><span className="font-semibold text-white">{CONTACT_EMAIL}</span></span>
-          </a>
+      <div className="container-x relative mt-20 grid gap-12 border-t border-white/10 pt-14 lg:grid-cols-[1.15fr_1.85fr] lg:items-start">
+        <div className="relative overflow-hidden rounded-[1.75rem] border border-white/10 bg-gradient-to-br from-white/[.07] to-white/[.02] p-6 sm:p-7">
+          <div className="pointer-events-none absolute -right-16 -top-16 h-44 w-44 rounded-full bg-brand/25 blur-3xl" />
+          <div className="relative">
+            <Logo light />
+            <p className="mt-4 max-w-sm text-sm leading-relaxed text-slate-400">
+              India&apos;s hiring platform for the fitness industry. Trainers show what they&apos;re made of. Gyms hire the right fit, faster.
+            </p>
+
+            <form action="/jobs" className="mt-6">
+              <label htmlFor="footer-city" className="mb-2 block text-[11px] font-bold uppercase tracking-[0.18em] text-slate-500">Find gym jobs in your city</label>
+              <div className="flex items-center gap-2 rounded-full border border-white/10 bg-[#0a0f1a] p-1.5 pl-4 focus-within:border-brand/60">
+                <MapPin size={16} className="shrink-0 text-brand" />
+                <input id="footer-city" name="city" placeholder="e.g. Mumbai, Pune, Delhi" className="min-w-0 flex-1 bg-transparent text-sm text-white outline-none placeholder:text-slate-500" />
+                <button className="btn-primary btn-sm shrink-0">Search</button>
+              </div>
+            </form>
+
+            <div className="mt-6 grid grid-cols-2 gap-2">
+              <Link href="/signup?role=trainer" className="flex items-center gap-2 rounded-2xl bg-white/[.05] p-3 text-sm font-semibold text-white transition hover:bg-white/10">
+                <span className="grid h-8 w-8 place-items-center rounded-xl bg-brand/20 text-brand"><Dumbbell size={16} /></span> Join as trainer
+              </Link>
+              <Link href="/signup?role=gym" className="flex items-center gap-2 rounded-2xl bg-white/[.05] p-3 text-sm font-semibold text-white transition hover:bg-white/10">
+                <span className="grid h-8 w-8 place-items-center rounded-xl bg-brand/20 text-brand"><Building2 size={16} /></span> Register gym
+              </Link>
+            </div>
+
+            <a href={`mailto:${CONTACT_EMAIL}`} className="mt-6 flex items-center gap-3 border-t border-white/10 pt-5 text-sm">
+              <span className="grid h-9 w-9 place-items-center rounded-xl bg-brand text-white"><Mail size={16} /></span>
+              <span><span className="block text-[11px] text-slate-500">Questions? Write to us</span><span className="font-semibold text-white hover:text-brand">{CONTACT_EMAIL}</span></span>
+            </a>
+          </div>
         </div>
 
-        <div className="grid grid-cols-2 gap-x-6 gap-y-10 sm:grid-cols-4">
+        <div className="grid grid-cols-2 gap-x-6 gap-y-10 pt-2 sm:grid-cols-4 lg:pl-6">
           {COLS.map((c) => (
             <div key={c.title}>
               <h3 className="mb-4 text-xs font-bold uppercase tracking-[0.18em] text-slate-500">{c.title}</h3>

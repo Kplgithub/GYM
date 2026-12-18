@@ -1,6 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, BadgeCheck, Building2, Camera, Dumbbell, MapPin, Search, Send, ShieldCheck, Users } from "lucide-react";
+import {
+  Activity, ArrowRight, BadgeCheck, Bike, Building2, Camera, Dumbbell, Flame, HeartPulse, IndianRupee, Lock, MapPin, Medal,
+  Search, Send, ShieldCheck, Sparkles, Timer, Trophy, Users, Zap,
+} from "lucide-react";
 import { db } from "@/lib/db";
 import { getSettings } from "@/lib/settings";
 import { activeJobWhere, publicTrainerWhere } from "@/lib/access";
@@ -21,138 +24,327 @@ export const metadata: Metadata = {
   alternates: { canonical: "/" },
 };
 
+const ROLES: [string, typeof Dumbbell][] = [
+  ["Personal Trainer", Dumbbell],
+  ["Floor Trainer", Activity],
+  ["Group Class Instructor", Users],
+  ["Yoga Instructor", HeartPulse],
+  ["Zumba Instructor", Flame],
+  ["CrossFit Coach", Zap],
+  ["Strength & Conditioning Coach", Trophy],
+  ["Nutritionist", Bike],
+];
+
+const FEATURES: [typeof Dumbbell, string, string][] = [
+  [Camera, "Physique-first profiles", "Real photos, height, weight, BMI and body fat. Gyms see exactly who they're hiring."],
+  [MapPin, "Hyper-local search", "Area, city and state on every profile and job. Hire someone who lives 10 minutes away."],
+  [BadgeCheck, "Open to work badge", "Trainers flag when they're available, so gyms only call people who are looking."],
+  [Timer, "Hire in days", "Post a vacancy, get applicants the same day, shortlist and hire from one screen."],
+  [Lock, "Private contact details", "Phone and email are shown only to gyms the trainer applies to or that unlock profiles."],
+  [IndianRupee, "Simple ₹ pricing", "No commissions or hidden fees. Onboarding is always free for everyone."],
+];
+
+const SALARY: [string, string, string][] = [
+  ["Floor Trainer", "₹12,000 – ₹22,000", "0–2 yrs"],
+  ["Personal Trainer", "₹18,000 – ₹40,000 + PT incentives", "1–5 yrs"],
+  ["Head / Senior Trainer", "₹35,000 – ₹70,000", "5+ yrs"],
+  ["Yoga Instructor", "₹15,000 – ₹35,000", "1–4 yrs"],
+  ["Zumba / Group Instructor", "₹15,000 – ₹30,000", "1–3 yrs"],
+  ["Fitness Manager", "₹40,000 – ₹90,000", "6+ yrs"],
+];
+
+const CERTS: [string, string][] = [
+  ["ACE", "American Council on Exercise"],
+  ["ACSM", "American College of Sports Medicine"],
+  ["NASM", "National Academy of Sports Medicine"],
+  ["ISSA", "International Sports Sciences Assoc."],
+  ["K11", "K11 Academy of Fitness Sciences"],
+  ["REPs India", "Register of Exercise Professionals"],
+  ["INFS", "Institute of Nutrition & Fitness Sciences"],
+  ["RYT-200", "Yoga Alliance registered teacher"],
+];
+
 const FAQ = [
   ["Is it free for trainers to join?", "Yes. Creating your trainer profile with photos, body stats and location is completely free."],
   ["How do gyms contact trainers?", "When a trainer applies to a gym's job post, the gym sees the trainer's full profile including phone number, WhatsApp and email."],
   ["What does Open to work mean?", "Trainers who are currently looking for a job switch on the Open to work badge so gyms know they're available right now."],
   ["Which cities are covered?", "Every state and city in India. Trainers and gyms add their exact area so local hiring is fast."],
+  ["Can a gym search trainers without posting a job?", "Yes. Gyms can browse and filter trainers by area, specialization and experience. Contact details unlock once the gym has a live job post."],
+  ["Is my phone number public?", "No. Your phone and email are never shown on the public website. Only gyms you apply to, or gyms with a live job post, can see them."],
 ];
 
 export default async function Home() {
-  const [s, trainers, jobs, trainerCount, gymCount, jobCount] = await Promise.all([
+  const [s, trainers, jobs, trainerCount, gymCount, jobCount, openCount, cityJobs] = await Promise.all([
     getSettings(),
     db.trainerProfile.findMany({ where: { ...(await publicTrainerWhere()), openToWork: true }, select: trainerCardSelect, orderBy: [{ isVerified: "desc" }, { updatedAt: "desc" }], take: 8 }),
     db.job.findMany({ where: activeJobWhere(), include: jobCardInclude, orderBy: { publishedAt: "desc" }, take: 6 }),
     db.trainerProfile.count({ where: { onboardingComplete: true } }),
     db.gymProfile.count({ where: { onboardingComplete: true } }),
     db.job.count({ where: activeJobWhere() }),
+    db.trainerProfile.count({ where: { onboardingComplete: true, openToWork: true } }),
+    db.job.groupBy({ by: ["citySlug"], where: activeJobWhere(), _count: true }),
   ]);
+  const jobsByCity = new Map(cityJobs.map((c) => [c.citySlug, c._count]));
   const hero = trainers.filter((t) => t.profilePhoto).slice(0, 3);
 
   return (
     <>
+      {/* 1. Hero */}
       <section className="grain relative overflow-hidden">
-        <div className="container-x grid items-center gap-12 py-14 sm:py-20 lg:grid-cols-[1.1fr_1fr] lg:py-28">
+        <div className="container-x grid items-center gap-12 py-12 sm:py-16 lg:grid-cols-[1.05fr_1fr] lg:py-24">
           <div>
-            <span className="chip-lime mb-5"><Dumbbell size={12} /> India&apos;s gym hiring network</span>
+            <span className="chip-brand mb-5"><Sparkles size={12} /> India&apos;s gym hiring network</span>
             <h1 className="h-display text-[2.6rem] leading-[1.02] sm:text-6xl lg:text-7xl">
-              Where gyms hire <span className="text-lime">trainers.</span>
+              Where gyms hire <span className="relative whitespace-nowrap text-brand">trainers.<svg className="absolute -bottom-2 left-0 w-full" viewBox="0 0 200 12" fill="none" aria-hidden><path d="M2 9c50-6 140-8 196-3" stroke="currentColor" strokeWidth="4" strokeLinecap="round" opacity=".35" /></svg></span>
             </h1>
-            <p className="mt-5 max-w-lg text-base text-soft sm:text-lg">
+            <p className="mt-6 max-w-lg text-base text-soft sm:text-lg">
               No more asking around for referrals. Trainers show their physique, stats and area. Gyms post vacancies and hire in days.
             </p>
             <div className="mt-8"><HeroSearch /></div>
-            <div className="mt-8 flex flex-wrap gap-x-8 gap-y-3 text-sm">
-              {[[trainerCount, "trainers"], [gymCount, "gyms"], [jobCount, "open jobs"]].map(([n, l]) => (
-                <div key={String(l)}><span className="h-display text-2xl text-white">{Number(n).toLocaleString("en-IN")}</span> <span className="text-muted">{l}</span></div>
+            <p className="mt-5 flex flex-wrap items-center gap-2 text-xs text-muted">
+              Popular:
+              {["Personal Trainer", "Yoga Instructor", "Zumba Instructor"].map((r) => (
+                <Link key={r} href={`/jobs?role=${encodeURIComponent(r)}`} className="chip hover:border-brand/50">{r}</Link>
               ))}
-            </div>
+            </p>
           </div>
-
-          <div className="relative mx-auto hidden h-[480px] w-full max-w-md sm:block" aria-hidden>
+          <div className="relative mx-auto hidden h-[500px] w-full max-w-lg sm:block" aria-hidden>
+            <div className="dots absolute inset-6 rounded-[2.5rem] bg-navy" />
+            <div className="absolute -right-4 top-10 h-40 w-40 rounded-full bg-brand/30 blur-3xl" />
             {hero.length >= 2 ? (
               hero.map((t, i) => (
-                <div key={t.id} className={`absolute w-60 ${["left-0 top-6 -rotate-6", "right-0 top-0 rotate-6", "left-1/2 top-28 -translate-x-1/2"][i]}`}>
+                <div key={t.id} className={`absolute w-56 ${["left-0 top-12 -rotate-6", "right-0 top-4 rotate-6", "left-1/2 top-36 -translate-x-1/2"][i]}`}>
                   <TrainerCard t={t} priority />
                 </div>
               ))
             ) : (
               <MockCards />
             )}
+            <div className="card absolute -left-2 bottom-6 flex items-center gap-3 px-4 py-3">
+              <span className="grid h-9 w-9 place-items-center rounded-full bg-work/10 text-work"><BadgeCheck size={18} /></span>
+              <div className="text-xs"><b className="block text-sm text-fg">Hired in 3 days</b><span className="text-muted">Average time to first call</span></div>
+            </div>
           </div>
         </div>
       </section>
 
-      <section className="border-y border-line bg-coal/60">
-        <div className="container-x flex gap-2 overflow-x-auto py-4">
-          {POPULAR_CITIES.map((c) => (
-            <Link key={c.city} href={`/gym-trainer-jobs/${slugify(c.state)}/${slugify(c.city)}`} className="chip shrink-0 hover:border-lime/50 hover:text-white">
-              <MapPin size={12} /> {c.city}
+      {/* 2. Stats / trust */}
+      <section className="border-y border-line bg-white">
+        <div className="container-x grid grid-cols-2 gap-6 py-8 md:grid-cols-4">
+          {[
+            [trainerCount, "Trainers onboarded", Dumbbell],
+            [openCount, "Open to work now", BadgeCheck],
+            [gymCount, "Gyms hiring", Building2],
+            [jobCount, "Live vacancies", Send],
+          ].map(([n, l, Icon]) => {
+            const I = Icon as typeof Dumbbell;
+            return (
+              <div key={String(l)} className="flex items-center gap-3">
+                <span className="grid h-11 w-11 place-items-center rounded-2xl bg-brand/10 text-brand"><I size={20} /></span>
+                <div>
+                  <div className="h-display text-2xl sm:text-3xl">{Number(n).toLocaleString("en-IN")}</div>
+                  <div className="text-xs text-muted sm:text-sm">{String(l)}</div>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </section>
+
+      {/* 3. Browse by role */}
+      <section className="container-x py-20">
+        <Head eyebrow="Browse by role" title="Every kind of fitness job" sub="From floor trainers to fitness managers, find roles that match your skills." />
+        <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+          {ROLES.map(([r, Icon]) => (
+            <Link key={r} href={`/jobs?role=${encodeURIComponent(r)}`} className="card group flex items-center gap-3 p-4 transition hover:-translate-y-0.5 hover:border-brand/40 sm:p-5">
+              <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-slate-50 text-fg transition group-hover:bg-brand group-hover:text-white"><Icon size={20} /></span>
+              <span className="text-sm font-semibold leading-tight">{r}</span>
             </Link>
           ))}
         </div>
       </section>
 
-      <section className="container-x py-20">
-        <h2 className="h-display text-center text-3xl sm:text-5xl">Built for both sides of the gym floor</h2>
-        <div className="mt-12 grid gap-6 lg:grid-cols-2">
-          <HowCard
-            icon={<Dumbbell />}
-            title="For trainers"
-            steps={[
+      {/* 4. How it works */}
+      <section className="bg-white py-20">
+        <div className="container-x">
+          <Head eyebrow="How it works" title="Built for both sides of the gym floor" center />
+          <div className="grid gap-6 lg:grid-cols-2">
+            <HowCard icon={<Dumbbell />} title="For trainers" href="/signup?role=trainer" cta="Create trainer profile" steps={[
               [Camera, "Onboard free", "Add physique photos, height, weight, BMI, skills and your area."],
-              [BadgeCheck, "Turn on Open to work", "Your profile shows a green badge so gyms know you're available."],
+              [BadgeCheck, "Turn on Open to work", "Your profile gets a green badge so gyms know you're available."],
               [Send, "Apply in one tap", "Apply to gyms near you. They see your full profile and call you."],
-            ]}
-            href="/signup?role=trainer"
-            cta="Create trainer profile"
-          />
-          <HowCard
-            icon={<Building2 />}
-            title="For gyms"
-            steps={[
+            ]} />
+            <HowCard icon={<Building2 />} title="For gyms" href="/signup?role=gym" cta="Register your gym" dark steps={[
               [ShieldCheck, "Register your gym", "Add your gym, location and facilities in two minutes."],
               [Search, "Search local trainers", "Filter by area, city, specialization, gender and experience."],
               [Users, "Post a vacancy", "Get applicants with physique, stats, phone and email. Hire fast."],
-            ]}
-            href="/signup?role=gym"
-            cta="Register your gym"
-            accent
-          />
+            ]} />
+          </div>
         </div>
       </section>
 
-      {trainers.length > 0 && (
-        <section className="container-x pb-20">
-          <SectionHead title="Trainers open to work" href="/trainers?open=1" />
-          <div className="grid grid-cols-2 gap-3 sm:gap-5 md:grid-cols-3 lg:grid-cols-4">
-            {trainers.map((t) => <TrainerCard key={t.id} t={t} />)}
-          </div>
-        </section>
-      )}
-
-      {jobs.length > 0 && (
-        <section className="container-x pb-20">
-          <SectionHead title="Latest gym jobs" href="/jobs" />
-          <div className="grid gap-3 lg:grid-cols-2">{jobs.map((j) => <JobCard key={j.id} j={j} />)}</div>
-        </section>
-      )}
-
-      <section id="pricing" className="container-x pb-20">
-        <h2 className="h-display mb-3 text-center text-3xl sm:text-5xl">{s.pricingEnabled ? "Simple pricing" : "Free during launch"}</h2>
-        <p className="mb-10 text-center text-muted">Onboarding is always free for trainers and gyms.</p>
-        <PricingCards s={s} />
-      </section>
-
-      <section className="container-x max-w-3xl pb-20">
-        <h2 className="h-display mb-6 text-center text-3xl">Questions</h2>
-        <div className="space-y-2">
-          {FAQ.map(([q, a]) => (
-            <details key={q} className="card p-5">
-              <summary className="cursor-pointer list-none font-semibold">{q}</summary>
-              <p className="mt-2 text-sm text-soft">{a}</p>
-            </details>
+      {/* 5. Why us */}
+      <section className="container-x py-20">
+        <Head eyebrow={`Why ${SITE_NAME}`} title="Made only for the fitness industry" sub="Generic job portals don't show a trainer's physique or area. We do." />
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {FEATURES.map(([Icon, t, d]) => (
+            <div key={t} className="card p-6">
+              <span className="grid h-11 w-11 place-items-center rounded-xl bg-brand/10 text-brand"><Icon size={20} /></span>
+              <h3 className="mt-4 font-bold">{t}</h3>
+              <p className="mt-1 text-sm text-muted">{d}</p>
+            </div>
           ))}
         </div>
       </section>
 
-      <section className="container-x">
-        <div className="relative overflow-hidden rounded-3xl bg-lime px-6 py-14 text-center text-black sm:px-12">
-          <h2 className="h-display text-3xl sm:text-5xl">Your next gym is one tap away.</h2>
-          <p className="mx-auto mt-3 max-w-lg text-black/70">Join thousands of fitness professionals building their careers.</p>
-          <div className="mt-7 flex flex-wrap justify-center gap-3">
-            <Link href="/signup?role=trainer" className="btn bg-black text-white hover:bg-zinc-800">I&apos;m a trainer <ArrowRight size={16} /></Link>
-            <Link href="/signup?role=gym" className="btn border border-black/20 hover:bg-black/5">I&apos;m hiring</Link>
+      {/* 6. Open to work trainers */}
+      <section className="container-x pb-20">
+        <Head eyebrow="Available now" title="Trainers open to work" link={{ href: "/trainers?open=1", label: "View all trainers" }} />
+        {trainers.length ? (
+          <div className="grid grid-cols-2 gap-3 sm:gap-5 md:grid-cols-3 lg:grid-cols-4">{trainers.map((t) => <TrainerCard key={t.id} t={t} />)}</div>
+        ) : (
+          <p className="card p-8 text-center text-muted">Trainers are joining every day. <Link className="link" href="/signup?role=trainer">Be the first in your city.</Link></p>
+        )}
+      </section>
+
+      {/* 7. Profile showcase */}
+      <section className="bg-navy py-20 text-white">
+        <div className="container-x grid items-center gap-12 lg:grid-cols-2">
+          <div>
+            <p className="text-xs font-bold uppercase tracking-[0.2em] text-brand">Trainer profiles</p>
+            <h2 className="h-display mt-3 text-3xl !text-white sm:text-5xl">A profile that does the talking</h2>
+            <p className="mt-4 max-w-md text-slate-300">Gyms hire trainers who walk the talk. Your profile puts your physique, stats and certifications front and centre.</p>
+            <ul className="mt-8 space-y-3 text-sm text-slate-200">
+              {["Up to 8 physique photos, auto-compressed for fast loading", "Height, weight, BMI, body fat & measurements", "Specializations, certifications and languages", "Expected salary and the job type you want"].map((x) => (
+                <li key={x} className="flex gap-3"><Medal size={18} className="shrink-0 text-brand" /> {x}</li>
+              ))}
+            </ul>
+            <Link href="/signup?role=trainer" className="btn-primary mt-8">Build my profile <ArrowRight size={16} /></Link>
+          </div>
+          <div className="rounded-3xl bg-white p-5 text-fg shadow-2xl sm:p-6">
+            <div className="flex items-center gap-4">
+              <div className="grid h-20 w-20 place-items-center rounded-2xl bg-gradient-to-br from-slate-200 to-slate-300"><Dumbbell className="text-slate-500" /></div>
+              <div>
+                <OpenToWorkBadge small />
+                <p className="mt-1 flex items-center gap-1 text-lg font-bold">Rahul Sharma <BadgeCheck size={16} className="text-sky-500" /></p>
+                <p className="text-xs text-muted">Andheri West, Mumbai · 6 yrs exp</p>
+              </div>
+            </div>
+            <div className="mt-5 grid grid-cols-4 gap-2 text-center">
+              {[["5'11\"", "Height"], ["78 kg", "Weight"], ["24.0", "BMI"], ["12%", "Body fat"]].map(([v, l]) => (
+                <div key={l} className="rounded-xl bg-slate-50 py-3"><div className="text-sm font-bold">{v}</div><div className="text-[10px] uppercase tracking-wider text-muted">{l}</div></div>
+              ))}
+            </div>
+            <div className="mt-4 flex flex-wrap gap-1.5">
+              {["Strength & Conditioning", "Weight Loss", "ACE", "K11"].map((c) => <span key={c} className="chip">{c}</span>)}
+            </div>
+            <div className="mt-5 grid grid-cols-3 gap-2">
+              {[0, 1, 2].map((i) => <div key={i} className="aspect-[3/4] rounded-xl bg-gradient-to-br from-slate-100 to-slate-200" />)}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 8. Latest jobs */}
+      <section className="container-x py-20">
+        <Head eyebrow="Fresh vacancies" title="Latest gym jobs" link={{ href: "/jobs", label: "View all jobs" }} />
+        {jobs.length ? (
+          <div className="grid gap-3 lg:grid-cols-2">{jobs.map((j) => <JobCard key={j.id} j={j} />)}</div>
+        ) : (
+          <p className="card p-8 text-center text-muted">New jobs are posted daily. <Link className="link" href="/signup?role=gym">Post the first one.</Link></p>
+        )}
+      </section>
+
+      {/* 9. Cities */}
+      <section className="bg-white py-20">
+        <div className="container-x">
+          <Head eyebrow="Near you" title="Gym jobs in popular cities" link={{ href: "/locations", label: "All locations" }} />
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+            {POPULAR_CITIES.slice(0, 12).map((c) => {
+              const n = jobsByCity.get(slugify(c.city)) ?? 0;
+              return (
+                <Link key={c.city} href={`/gym-trainer-jobs/${slugify(c.state)}/${slugify(c.city)}`} className="group flex items-center justify-between rounded-2xl border border-line p-4 transition hover:border-brand/40 hover:bg-brand/[.03]">
+                  <div>
+                    <p className="font-semibold">{c.city}</p>
+                    <p className="text-xs text-muted">{n > 0 ? `${n} open job${n > 1 ? "s" : ""}` : c.state}</p>
+                  </div>
+                  <ArrowRight size={16} className="text-muted transition group-hover:translate-x-0.5 group-hover:text-brand" />
+                </Link>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      {/* 10. Salary guide */}
+      <section className="container-x py-20">
+        <div className="grid gap-10 lg:grid-cols-[1fr_1.4fr]">
+          <div>
+            <p className="text-xs font-bold uppercase tracking-[0.2em] text-brand">Salary guide</p>
+            <h2 className="h-display mt-3 text-3xl sm:text-4xl">What do gym trainers earn in India?</h2>
+            <p className="mt-4 text-muted">Indicative monthly ranges in metro cities. Personal training incentives can add 30–100% on top for good trainers.</p>
+            <Link href="/jobs" className="btn-ghost mt-6">See real salaries in jobs <ArrowRight size={16} /></Link>
+          </div>
+          <div className="card overflow-hidden">
+            <table className="w-full text-left text-sm">
+              <thead className="bg-slate-50 text-xs uppercase tracking-wider text-muted"><tr><th className="px-5 py-3">Role</th><th className="px-5 py-3">Monthly salary</th><th className="hidden px-5 py-3 sm:table-cell">Experience</th></tr></thead>
+              <tbody className="divide-y divide-line">
+                {SALARY.map(([r, sal, exp]) => (
+                  <tr key={r}><td className="px-5 py-3.5 font-semibold">{r}</td><td className="px-5 py-3.5 text-soft">{sal}</td><td className="hidden px-5 py-3.5 text-muted sm:table-cell">{exp}</td></tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      {/* 11. Certifications */}
+      <section className="bg-white py-20">
+        <div className="container-x">
+          <Head eyebrow="Get noticed" title="Certifications gyms look for" sub="Add them to your profile. Gyms filter and shortlist by certification." center />
+          <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+            {CERTS.map(([c, d]) => (
+              <div key={c} className="rounded-2xl border border-line p-5 text-center">
+                <p className="h-display text-xl text-brand">{c}</p>
+                <p className="mt-1 text-xs text-muted">{d}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* 12. Pricing */}
+      <section id="pricing" className="container-x py-20">
+        <Head eyebrow="Pricing" title={s.pricingEnabled ? "Simple pricing in ₹" : "Free during launch"} sub="Onboarding is always free for trainers and gyms." center />
+        <PricingCards s={s} />
+      </section>
+
+      {/* 13. FAQ */}
+      <section className="bg-white py-20">
+        <div className="container-x max-w-3xl">
+          <Head eyebrow="FAQ" title="Questions, answered" center />
+          <div className="space-y-2">
+            {FAQ.map(([q, a]) => (
+              <details key={q} className="group rounded-2xl border border-line p-5 open:bg-slate-50">
+                <summary className="flex cursor-pointer list-none items-center justify-between font-semibold">{q}<span className="text-xl text-brand transition group-open:rotate-45">+</span></summary>
+                <p className="mt-2 text-sm text-soft">{a}</p>
+              </details>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* 14. CTA */}
+      <section className="container-x pt-20">
+        <div className="relative overflow-hidden rounded-[2rem] bg-brand px-6 py-14 text-center text-white sm:px-12 sm:py-20">
+          <div className="dots absolute inset-0 opacity-40" />
+          <div className="relative">
+            <h2 className="h-display text-3xl !text-white sm:text-5xl">Your next gym is one tap away.</h2>
+            <p className="mx-auto mt-3 max-w-lg text-white/85">Join fitness professionals and gyms hiring across India. Free to start.</p>
+            <div className="mt-8 flex flex-wrap justify-center gap-3">
+              <Link href="/signup?role=trainer" className="btn-dark">I&apos;m a trainer <ArrowRight size={16} /></Link>
+              <Link href="/signup?role=gym" className="btn border border-white/40 text-white hover:bg-white/10">I&apos;m hiring</Link>
+            </div>
           </div>
         </div>
       </section>
@@ -168,59 +360,63 @@ export default async function Home() {
   );
 }
 
-function SectionHead({ title, href }: { title: string; href: string }) {
+function Head({ eyebrow, title, sub, link, center }: { eyebrow: string; title: string; sub?: string; link?: { href: string; label: string }; center?: boolean }) {
   return (
-    <div className="mb-6 flex items-end justify-between gap-4">
-      <h2 className="h-display text-2xl sm:text-4xl">{title}</h2>
-      <Link href={href} className="link flex shrink-0 items-center gap-1 text-sm">View all <ArrowRight size={14} /></Link>
+    <div className={`mb-10 flex flex-wrap items-end gap-4 ${center ? "justify-center text-center" : "justify-between"}`}>
+      <div className={center ? "mx-auto max-w-2xl" : "max-w-2xl"}>
+        <p className="text-xs font-bold uppercase tracking-[0.2em] text-brand">{eyebrow}</p>
+        <h2 className="h-display mt-2 text-3xl sm:text-4xl">{title}</h2>
+        {sub && <p className="mt-3 text-muted">{sub}</p>}
+      </div>
+      {link && <Link href={link.href} className="link flex shrink-0 items-center gap-1 text-sm">{link.label} <ArrowRight size={14} /></Link>}
     </div>
   );
 }
 
-function HowCard({ icon, title, steps, href, cta, accent }: { icon: React.ReactNode; title: string; steps: [typeof Camera, string, string][]; href: string; cta: string; accent?: boolean }) {
+function HowCard({ icon, title, steps, href, cta, dark }: { icon: React.ReactNode; title: string; steps: [typeof Camera, string, string][]; href: string; cta: string; dark?: boolean }) {
   return (
-    <div className={`card relative overflow-hidden p-7 sm:p-9 ${accent ? "border-lime/30" : ""}`}>
-      <div className="mb-6 flex items-center gap-3">
-        <span className="grid h-11 w-11 place-items-center rounded-2xl bg-lime text-black">{icon}</span>
-        <h3 className="h-display text-2xl">{title}</h3>
+    <div className={`relative overflow-hidden rounded-3xl p-7 sm:p-9 ${dark ? "bg-navy text-white" : "border border-line bg-ink"}`}>
+      <div className="mb-7 flex items-center gap-3">
+        <span className="grid h-11 w-11 place-items-center rounded-2xl bg-brand text-white">{icon}</span>
+        <h3 className={`h-display text-2xl ${dark ? "!text-white" : ""}`}>{title}</h3>
       </div>
-      <ol className="space-y-5">
+      <ol className="space-y-6">
         {steps.map(([Icon, t, d], i) => (
           <li key={t} className="flex gap-4">
-            <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-line text-sm font-bold text-lime">{i + 1}</span>
+            <span className={`grid h-9 w-9 shrink-0 place-items-center rounded-full text-sm font-bold ${dark ? "bg-white/10 text-brand" : "bg-white text-brand ring-1 ring-line"}`}>{i + 1}</span>
             <div>
-              <p className="flex items-center gap-2 font-semibold"><Icon size={16} className="text-muted" /> {t}</p>
-              <p className="text-sm text-muted">{d}</p>
+              <p className="flex items-center gap-2 font-semibold"><Icon size={16} className={dark ? "text-slate-400" : "text-muted"} /> {t}</p>
+              <p className={`text-sm ${dark ? "text-slate-300" : "text-muted"}`}>{d}</p>
             </div>
           </li>
         ))}
       </ol>
-      <Link href={href} className={`${accent ? "btn-primary" : "btn-ghost"} mt-8`}>{cta} <ArrowRight size={16} /></Link>
+      <Link href={href} className="btn-primary mt-8">{cta} <ArrowRight size={16} /></Link>
     </div>
   );
 }
 
 function MockCards() {
   const people = [
-    { n: "Rahul S.", c: "Andheri, Mumbai", s: ["5y", `5'11"`, "23.4"], g: "from-zinc-700 to-zinc-900", pos: "left-0 top-6 -rotate-6" },
-    { n: "Priya K.", c: "Koramangala, Bengaluru", s: ["3y", `5'5"`, "21.0"], g: "from-zinc-600 to-zinc-800", pos: "right-0 top-0 rotate-6" },
-    { n: "Aman V.", c: "Sector 29, Gurugram", s: ["7y", `6'0"`, "24.8"], g: "from-zinc-700 to-black", pos: "left-1/2 top-28 -translate-x-1/2" },
+    { n: "Rahul S.", c: "Andheri, Mumbai", s: ["5y", `5'11"`, "23.4"], pos: "left-0 top-12 -rotate-6" },
+    { n: "Priya K.", c: "Koramangala, Bengaluru", s: ["3y", `5'5"`, "21.0"], pos: "right-0 top-4 rotate-6" },
+    { n: "Aman V.", c: "Sector 29, Gurugram", s: ["7y", `6'0"`, "24.8"], pos: "left-1/2 top-36 -translate-x-1/2" },
   ];
   return (
     <>
       {people.map((p) => (
-        <div key={p.n} className={`card absolute w-60 overflow-hidden ${p.pos}`}>
-          <div className={`relative aspect-[4/5] bg-gradient-to-br ${p.g}`}>
-            <Dumbbell className="absolute left-1/2 top-1/2 h-20 w-20 -translate-x-1/2 -translate-y-1/2 text-white/10" />
+        <div key={p.n} className={`card absolute w-56 overflow-hidden ${p.pos}`}>
+          <div className="relative aspect-[4/5] bg-gradient-to-br from-slate-200 to-slate-300">
+            <Dumbbell className="absolute left-1/2 top-1/2 h-16 w-16 -translate-x-1/2 -translate-y-1/2 text-slate-400/60" />
             <div className="absolute left-3 top-3"><OpenToWorkBadge small /></div>
-            <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black p-4">
+            <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/70 to-transparent p-4 text-white">
               <p className="font-bold">{p.n}</p>
-              <p className="text-xs text-soft">{p.c}</p>
+              <p className="text-xs text-white/80">{p.c}</p>
             </div>
           </div>
           <div className="grid grid-cols-3 gap-2 p-3 text-center">
             {["Exp", "Height", "BMI"].map((l, i) => (
-              <div key={l} className="rounded-xl bg-white/[.04] py-2"><div className="text-sm font-bold">{p.s[i]}</div><div className="text-[10px] uppercase text-muted">{l}</div></div>
+              <div key={l} className="rounded-xl bg-slate-50 py-2"><div className="text-sm font-bold">{p.s[i]}</div><div className="text-[10px] uppercase text-muted">{l}</div></div>
             ))}
           </div>
         </div>

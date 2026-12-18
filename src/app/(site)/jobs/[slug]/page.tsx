@@ -63,7 +63,7 @@ export default async function JobPage({ params }: { params: Promise<{ slug: stri
 
   let applyBox: React.ReactNode;
   if (!open) applyBox = <p className="text-sm text-muted">This job is no longer accepting applications.</p>;
-  else if (application) applyBox = <p className="rounded-xl bg-lime/10 p-3 text-sm text-lime ring-1 ring-lime/30">You applied {timeAgo(application.createdAt)} · status: <b>{APPLICATION_STATUS_LABEL[application.status]}</b></p>;
+  else if (application) applyBox = <p className="rounded-xl bg-brand/10 p-3 text-sm text-brand ring-1 ring-brand/30">You applied {timeAgo(application.createdAt)} · status: <b>{APPLICATION_STATUS_LABEL[application.status]}</b></p>;
   else if (!user) applyBox = (
     <div className="space-y-2">
       <Link href={`/signup?role=trainer`} className="btn-primary w-full">Create trainer profile to apply</Link>
@@ -100,8 +100,8 @@ export default async function JobPage({ params }: { params: Promise<{ slug: stri
               <div>
                 <h1 className="h-display text-2xl sm:text-4xl">{j.title}</h1>
                 <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted">
-                  <Link href={`/gyms/${j.gym.slug}`} className="flex items-center gap-1 font-semibold text-soft hover:text-lime">
-                    {j.gym.name} {j.gym.isVerified && <BadgeCheck size={14} className="text-lime" />}
+                  <Link href={`/gyms/${j.gym.slug}`} className="flex items-center gap-1 font-semibold text-soft hover:text-brand">
+                    {j.gym.name} {j.gym.isVerified && <BadgeCheck size={14} className="text-brand" />}
                   </Link>
                   <span className="flex items-center gap-1"><MapPin size={14} /> {locationLine(j.area, j.city, j.state)}</span>
                   <span>Posted {timeAgo(j.publishedAt ?? j.createdAt)}</span>
@@ -111,7 +111,7 @@ export default async function JobPage({ params }: { params: Promise<{ slug: stri
           </div>
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
             {facts.map(([Icon, k, v]) => (
-              <div key={k} className="rounded-2xl border border-line bg-white/[.03] p-3">
+              <div key={k} className="rounded-2xl border border-line bg-fg/[.03] p-3">
                 <div className="flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wider text-muted"><Icon size={12} /> {k}</div>
                 <div className="mt-0.5 text-sm font-bold">{v}</div>
               </div>
@@ -145,7 +145,7 @@ export default async function JobPage({ params }: { params: Promise<{ slug: stri
           <div className="card space-y-4 p-5">
             <div>
               <div className="text-xs uppercase tracking-wider text-muted">Salary</div>
-              <div className="h-display text-2xl text-lime">{salaryRange(j.salaryMin, j.salaryMax)}</div>
+              <div className="h-display text-2xl text-brand">{salaryRange(j.salaryMin, j.salaryMax)}</div>
             </div>
             {isOwner ? <Link href={`/gym/jobs/${j.id}`} className="btn-primary w-full">Manage applicants</Link> : applyBox}
           </div>

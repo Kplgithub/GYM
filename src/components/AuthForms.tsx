@@ -37,9 +37,9 @@ export function SignupForm({ defaultRole }: { defaultRole: "TRAINER" | "GYM" }) 
       type="button"
       onClick={() => setRole(r)}
       aria-pressed={role === r}
-      className={`flex flex-1 flex-col items-start gap-1 rounded-2xl border p-4 text-left transition ${role === r ? "border-lime bg-lime/10" : "border-line hover:border-zinc-600"}`}
+      className={`flex flex-1 flex-col items-start gap-1 rounded-2xl border p-4 text-left transition ${role === r ? "border-brand bg-brand/10" : "border-line hover:border-slate-400"}`}
     >
-      <Icon size={20} className={role === r ? "text-lime" : "text-muted"} />
+      <Icon size={20} className={role === r ? "text-brand" : "text-muted"} />
       <span className="font-semibold">{title}</span>
       <span className="text-xs text-muted">{sub}</span>
     </button>

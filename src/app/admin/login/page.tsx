@@ -9,9 +9,10 @@ export const metadata: Metadata = { title: "Admin login", robots: { index: false
 export default async function AdminLogin() {
   if (await getAdmin()) redirect("/admin");
   return (
-    <div className="grain grid min-h-dvh place-items-center px-4">
+    <div className="theme-admin grid min-h-dvh place-items-center bg-[#0b1220] px-4">
       <div className="card w-full max-w-sm space-y-6 p-8">
         <Logo href="/admin/login" suffix="Admin" />
+        <p className="-mt-3 text-sm text-muted">Sign in to the control panel</p>
         <AdminLoginForm />
       </div>
     </div>

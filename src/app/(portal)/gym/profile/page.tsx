@@ -1,16 +1,16 @@
 import type { Metadata } from "next";
+import { PortalTitle } from "@/components/portal/PortalTitle";
 import Link from "next/link";
 import { requireGym } from "@/lib/auth";
 import { GymForm } from "@/components/gym/GymForm";
-import { GymNav } from "@/components/gym/GymNav";
 
 export const metadata: Metadata = { title: "Gym profile", robots: { index: false } };
 
 export default async function GymProfilePage() {
   const { user, gym } = await requireGym();
   return (
-    <div className="container-x py-10">
-      <GymNav active="/gym/profile" />
+    <div className="mx-auto w-full max-w-6xl px-4 py-6 sm:px-8 sm:py-10">
+      <PortalTitle title="Gym profile" sub="This is what trainers see on your public gym page." />
       <div className="mb-4 flex justify-end">
         <Link href={`/gyms/${gym.slug}`} className="link text-sm">View public page →</Link>
       </div>

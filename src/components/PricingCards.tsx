@@ -26,15 +26,15 @@ export function PricingCards({ s }: { s: PricingSettings }) {
   return (
     <div className="mx-auto grid max-w-4xl gap-5 md:grid-cols-2">
       {plans.map((p) => (
-        <div key={p.name} className={`card relative overflow-hidden p-7 ${p.hot ? "border-lime/50" : ""}`}>
-          {p.hot && <div className="absolute -right-20 -top-20 h-52 w-52 rounded-full bg-lime/15 blur-3xl" />}
+        <div key={p.name} className={`card relative overflow-hidden p-7 ${p.hot ? "border-brand/50" : ""}`}>
+          {p.hot && <div className="absolute -right-20 -top-20 h-52 w-52 rounded-full bg-brand/15 blur-3xl" />}
           <h3 className="text-sm font-semibold uppercase tracking-widest text-muted">{p.name}</h3>
           <div className="mt-3 flex items-end gap-1.5">
             <span className="h-display text-5xl">{p.price}</span>
             <span className="mb-1.5 text-sm text-muted">{p.per}</span>
           </div>
           <ul className="my-6 space-y-2.5 text-sm">
-            {p.features.map((f) => <li key={f} className="flex gap-2"><Check size={18} className="shrink-0 text-lime" /> {f}</li>)}
+            {p.features.map((f) => <li key={f} className="flex gap-2"><Check size={18} className="shrink-0 text-brand" /> {f}</li>)}
           </ul>
           <Link href={p.href} className={`${p.hot ? "btn-primary" : "btn-ghost"} w-full`}>{p.cta}</Link>
         </div>

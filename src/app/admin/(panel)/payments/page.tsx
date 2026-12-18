@@ -34,7 +34,7 @@ export default async function AdminPayments({ searchParams }: { searchParams: Pr
             <Td>{r.user.name}<div className="text-xs text-muted">{r.user.email}</div></Td>
             <Td className="text-xs">{r.purpose === "JOB_POST" ? `Job post${r.job ? `: ${r.job.title}` : ""}` : "Trainer premium"}</Td>
             <Td>{inr(r.amountPaise / 100)}</Td>
-            <Td><span className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${r.status === "PAID" ? "bg-lime/15 text-lime" : r.status === "FAILED" ? "bg-red-500/15 text-red-300" : "bg-white/5 text-muted"}`}>{r.status}</span></Td>
+            <Td><span className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${r.status === "PAID" ? "bg-brand/15 text-brand" : r.status === "FAILED" ? "bg-red-500/15 text-red-600" : "bg-fg/5 text-muted"}`}>{r.status}</span></Td>
             <Td className="font-mono text-[11px] text-muted">{r.razorpayOrderId ?? "—"}<br />{r.razorpayPaymentId ?? ""}</Td>
           </tr>
         ))}

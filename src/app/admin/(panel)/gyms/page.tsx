@@ -28,7 +28,7 @@ export default async function AdminGyms({ searchParams }: { searchParams: Promis
             <Td>
               <div className="flex items-center gap-3">
                 <Photo src={g.logo} alt={g.name} className="h-10 w-10 shrink-0 rounded-xl" sizes="40px" />
-                <Link href={`/gyms/${g.slug}`} target="_blank" className="font-semibold hover:text-lime">{g.name}</Link>
+                <Link href={`/gyms/${g.slug}`} target="_blank" className="font-semibold hover:text-brand">{g.name}</Link>
               </div>
             </Td>
             <Td className="text-xs text-muted">{g.contactName}<br />{g.user.email} · {g.phone}</Td>
@@ -38,7 +38,7 @@ export default async function AdminGyms({ searchParams }: { searchParams: Promis
               <div className="flex flex-wrap gap-1">
                 <Pill on={g.isVerified} yes="Verified" no="Unverified" />
                 {g.isHidden && <Pill on={false} yes="" no="Hidden" />}
-                {g.user.isBlocked && <span className="rounded-full bg-red-500/15 px-2 py-0.5 text-[11px] text-red-300">Blocked</span>}
+                {g.user.isBlocked && <span className="rounded-full bg-red-500/15 px-2 py-0.5 text-[11px] text-red-600">Blocked</span>}
               </div>
             </Td>
             <Td>

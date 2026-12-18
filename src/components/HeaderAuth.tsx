@@ -24,7 +24,7 @@ export function HeaderAuth({ nav }: { nav: { href: string; label: string }[] }) 
         </>
       ) : (
         <>
-          <Link href="/login" className="hidden text-sm text-soft hover:text-white sm:block">Log in</Link>
+          <Link href="/login" className="hidden text-sm text-soft hover:text-fg sm:block">Log in</Link>
           <Link href="/signup" className="btn-primary btn-sm">Join free</Link>
         </>
       )}

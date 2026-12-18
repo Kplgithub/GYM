@@ -7,7 +7,6 @@ import { db } from "@/lib/db";
 import { getSettings } from "@/lib/settings";
 import { activeJobWhere, isPremium } from "@/lib/access";
 import { toggleOpenToWork } from "@/app/actions/trainer";
-import { TrainerNav } from "@/components/trainer/TrainerNav";
 import { JobCard, OpenToWorkBadge } from "@/components/Cards";
 import { Photo } from "@/components/Photo";
 import { SubmitButton } from "@/components/SubmitButton";
@@ -35,15 +34,14 @@ export default async function TrainerHome({ searchParams }: { searchParams: Prom
   ]);
 
   return (
-    <div className="container-x py-10">
-      <TrainerNav active="/trainer" />
+    <div className="mx-auto w-full max-w-6xl px-4 py-6 sm:px-8 sm:py-10">
       {welcome && (
-        <div className="mb-6 flex items-center gap-3 rounded-2xl border border-lime/40 bg-lime/10 p-4 text-sm">
-          <Sparkles className="shrink-0 text-lime" size={18} /> Your profile is ready! {live ? "Gyms can now discover you." : "Go premium to make it visible to gyms and start applying."}
+        <div className="mb-6 flex items-center gap-3 rounded-2xl border border-brand/40 bg-brand/10 p-4 text-sm">
+          <Sparkles className="shrink-0 text-brand" size={18} /> Your profile is ready! {live ? "Gyms can now discover you." : "Go premium to make it visible to gyms and start applying."}
         </div>
       )}
       <div className="grid gap-6 lg:grid-cols-3">
-        <div className="card overflow-hidden lg:col-span-1">
+        <div className="card self-start overflow-hidden lg:col-span-1">
           <div className="relative aspect-[4/3]">
             <Photo src={trainer.profilePhoto} alt={trainer.fullName} className="h-full w-full" priority />
             {trainer.openToWork && live && (
@@ -66,7 +64,7 @@ export default async function TrainerHome({ searchParams }: { searchParams: Prom
           <div className="card p-5 sm:p-6">
             <div className="flex flex-wrap items-center justify-between gap-4">
               <div className="flex items-start gap-3">
-                {visible ? <Eye className="mt-0.5 text-lime" /> : <EyeOff className="mt-0.5 text-muted" />}
+                {visible ? <Eye className="mt-0.5 text-brand" /> : <EyeOff className="mt-0.5 text-muted" />}
                 <div>
                   <h2 className="font-bold">{trainer.openToWork ? "You're open to work" : "Open to work is off"}</h2>
                   <p className="text-sm text-muted">
@@ -88,9 +86,9 @@ export default async function TrainerHome({ searchParams }: { searchParams: Prom
           </div>
 
           {settings.pricingEnabled && (
-            <div className={`card flex flex-wrap items-center justify-between gap-4 p-5 sm:p-6 ${premium ? "" : "border-lime/40 bg-gradient-to-r from-lime/10 to-transparent"}`}>
+            <div className={`card flex flex-wrap items-center justify-between gap-4 p-5 sm:p-6 ${premium ? "" : "border-brand/40 bg-gradient-to-r from-brand/10 to-transparent"}`}>
               <div className="flex items-start gap-3">
-                <Crown className="mt-0.5 text-lime" />
+                <Crown className="mt-0.5 text-brand" />
                 <div>
                   <h2 className="font-bold">{premium ? "Premium active" : "Go Premium"}</h2>
                   <p className="text-sm text-muted">
@@ -107,11 +105,11 @@ export default async function TrainerHome({ searchParams }: { searchParams: Prom
           )}
 
           <div className="grid grid-cols-2 gap-4">
-            <Link href="/trainer/applications" className="card p-5 hover:border-lime/50">
+            <Link href="/trainer/applications" className="card p-5 hover:border-brand/50">
               <div className="h-display text-3xl">{apps}</div>
               <div className="text-sm text-muted">Applications sent</div>
             </Link>
-            <Link href="/jobs" className="card p-5 hover:border-lime/50">
+            <Link href="/jobs" className="card p-5 hover:border-brand/50">
               <div className="h-display text-3xl">{jobs.length}</div>
               <div className="text-sm text-muted">New jobs in {trainer.city}</div>
             </Link>

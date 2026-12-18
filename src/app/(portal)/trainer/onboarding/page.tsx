@@ -24,7 +24,7 @@ export default async function TrainerOnboarding({ searchParams }: { searchParams
   const props = { t, mode: "onboard" as const };
 
   return (
-    <div className="container-x max-w-3xl py-10">
+    <div className="mx-auto w-full max-w-3xl px-4 py-6 sm:px-8 sm:py-10">
       <Steps steps={STEPS} current={step} maxReached={maxReached} hrefFor={(n) => `/trainer/onboarding?step=${n}`} />
       <h1 className="h-display text-3xl sm:text-4xl">{TITLES[step - 1][0]}</h1>
       <p className="mb-8 mt-2 text-muted">{TITLES[step - 1][1]}</p>

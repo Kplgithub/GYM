@@ -79,7 +79,7 @@ export function JobForm({ job, defaults, priceNote }: { job?: Job | null; defaul
         <h2 className="mb-3 font-bold">Job location</h2>
         <LocationFields value={loc} requireArea={false} showPincode={false} />
       </div>
-      {priceNote && <p className="rounded-xl bg-lime/10 px-4 py-3 text-sm text-lime ring-1 ring-lime/30">{priceNote}</p>}
+      {priceNote && <p className="rounded-xl bg-brand/10 px-4 py-3 text-sm text-brand ring-1 ring-brand/30">{priceNote}</p>}
       <FormMessage state={state} />
       <div className="flex justify-end">
         <SubmitButton pendingText="Saving…">{job ? "Save job" : "Continue"}</SubmitButton>

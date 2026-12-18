@@ -42,7 +42,7 @@ export default async function AdminTrainers({ searchParams }: { searchParams: Pr
               <Td>
                 <div className="flex items-center gap-3">
                   <Photo src={t.profilePhoto} alt={t.fullName} className="h-10 w-10 shrink-0 rounded-full" sizes="40px" />
-                  <Link href={`/trainers/${t.slug}`} target="_blank" className="font-semibold hover:text-lime">{t.fullName}</Link>
+                  <Link href={`/trainers/${t.slug}`} target="_blank" className="font-semibold hover:text-brand">{t.fullName}</Link>
                 </div>
               </Td>
               <Td className="text-xs text-muted">{t.user.email}<br />{t.phone}</Td>
@@ -55,7 +55,7 @@ export default async function AdminTrainers({ searchParams }: { searchParams: Pr
                   {prem && <Pill on yes={`Premium → ${t.premiumUntil!.toLocaleDateString("en-IN")}`} no="" />}
                   {t.openToWork && <Pill on yes="Open to work" no="" />}
                   {t.isHidden && <Pill on={false} yes="" no="Hidden" />}
-                  {t.user.isBlocked && <span className="rounded-full bg-red-500/15 px-2 py-0.5 text-[11px] text-red-300">Blocked</span>}
+                  {t.user.isBlocked && <span className="rounded-full bg-red-500/15 px-2 py-0.5 text-[11px] text-red-600">Blocked</span>}
                 </div>
               </Td>
               <Td>

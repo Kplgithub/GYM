@@ -39,7 +39,7 @@ export default async function GymPage({ params }: { params: Promise<{ slug: stri
         <div className="flex flex-wrap items-end gap-4 p-5 sm:p-8">
           <Photo src={g.logo} alt={`${g.name} logo`} className="-mt-16 h-24 w-24 shrink-0 rounded-3xl border-4 border-panel" sizes="96px" />
           <div className="flex-1">
-            <h1 className="h-display flex items-center gap-2 text-3xl sm:text-4xl">{g.name} {g.isVerified && <BadgeCheck className="text-lime" />}</h1>
+            <h1 className="h-display flex items-center gap-2 text-3xl sm:text-4xl">{g.name} {g.isVerified && <BadgeCheck className="text-brand" />}</h1>
             <p className="flex items-center gap-1 text-sm text-muted"><MapPin size={14} /> {locationLine(g.address, g.area, g.city, g.state)}</p>
           </div>
           <div className="flex gap-6 text-sm">

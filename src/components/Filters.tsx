@@ -22,7 +22,7 @@ export function TrainerFilters({ v, action = "/trainers" }: { v: Vals; action?: 
       </select>
       <div className="flex items-center gap-2">
         <label className="flex flex-1 items-center gap-2 text-sm text-soft">
-          <input type="checkbox" name="open" value="1" defaultChecked={v.open === "1"} className="h-4 w-4 accent-lime" /> Open to work
+          <input type="checkbox" name="open" value="1" defaultChecked={v.open === "1"} className="h-4 w-4 accent-brand" /> Open to work
         </label>
         <button className="btn-primary btn-sm" aria-label="Apply filters"><SlidersHorizontal size={14} /> Go</button>
       </div>

@@ -20,13 +20,13 @@ export default function LocationsPage() {
           return (
             <section key={s} className="card mb-6 break-inside-avoid p-5">
               <h2 className="mb-3 font-bold">
-                <Link href={`/gym-trainer-jobs/${ss}`} className="hover:text-lime">{s}</Link>
+                <Link href={`/gym-trainer-jobs/${ss}`} className="hover:text-brand">{s}</Link>
               </h2>
               <ul className="space-y-1.5 text-sm">
                 {INDIA[s].map((c) => (
                   <li key={c} className="flex justify-between gap-2 text-muted">
-                    <Link className="hover:text-white" href={`/gym-trainer-jobs/${ss}/${slugify(c)}`}>Jobs in {c}</Link>
-                    <Link className="hover:text-white" href={`/gym-trainers/${ss}/${slugify(c)}`}>Trainers</Link>
+                    <Link className="hover:text-fg" href={`/gym-trainer-jobs/${ss}/${slugify(c)}`}>Jobs in {c}</Link>
+                    <Link className="hover:text-fg" href={`/gym-trainers/${ss}/${slugify(c)}`}>Trainers</Link>
                   </li>
                 ))}
               </ul>

@@ -73,7 +73,7 @@ export function PayButton({ purpose, jobId, label, description, successUrl, clas
       <button onClick={pay} disabled={busy} className={className}>
         {busy ? "Opening payment…" : label}
       </button>
-      {error && <p className="text-sm text-red-300">{error}</p>}
+      {error && <p className="text-sm text-red-600">{error}</p>}
     </div>
   );
 }

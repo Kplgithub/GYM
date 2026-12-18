@@ -19,8 +19,8 @@ export default async function AdminApplications({ searchParams }: { searchParams
       <Table head={["Trainer", "Job", "Gym", "Status", "When"]}>
         {rows.map((a) => (
           <tr key={a.id}>
-            <Td><Link className="hover:text-lime" href={`/trainers/${a.trainer.slug}`} target="_blank">{a.trainer.fullName}</Link></Td>
-            <Td><Link className="hover:text-lime" href={`/jobs/${a.job.slug}`} target="_blank">{a.job.title}</Link></Td>
+            <Td><Link className="hover:text-brand" href={`/trainers/${a.trainer.slug}`} target="_blank">{a.trainer.fullName}</Link></Td>
+            <Td><Link className="hover:text-brand" href={`/jobs/${a.job.slug}`} target="_blank">{a.job.title}</Link></Td>
             <Td className="text-muted">{a.job.gym.name}</Td>
             <Td>{APPLICATION_STATUS_LABEL[a.status]}</Td>
             <Td className="text-muted">{timeAgo(a.createdAt)}</Td>

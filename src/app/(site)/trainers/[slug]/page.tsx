@@ -88,7 +88,7 @@ export default async function TrainerProfilePage({ params }: { params: Promise<{
         ]}
       />
       {!pub && (owner || admin) && (
-        <p className="mb-6 rounded-xl bg-ember/10 px-4 py-3 text-sm text-orange-200 ring-1 ring-ember/30">
+        <p className="mb-6 rounded-xl bg-ember/10 px-4 py-3 text-sm text-orange-800 ring-1 ring-ember/30">
           This profile is not visible to gyms yet. {owner && s.pricingEnabled && !isPremium(t) && <Link className="link" href="/trainer/premium">Activate Premium</Link>}
         </p>
       )}
@@ -101,7 +101,7 @@ export default async function TrainerProfilePage({ params }: { params: Promise<{
             {t.openToWork && <div className="mb-3"><OpenToWorkBadge /></div>}
             <h1 className="h-display flex flex-wrap items-center gap-2 text-4xl sm:text-5xl">
               {t.fullName}
-              {t.isVerified && <BadgeCheck className="text-lime" size={30} aria-label="Verified trainer" />}
+              {t.isVerified && <BadgeCheck className="text-brand" size={30} aria-label="Verified trainer" />}
             </h1>
             {t.headline && <p className="mt-2 text-lg text-soft">{t.headline}</p>}
             <p className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted">
@@ -113,7 +113,7 @@ export default async function TrainerProfilePage({ params }: { params: Promise<{
 
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
             {stats.map(([k, v]) => (
-              <div key={k} className="rounded-2xl border border-line bg-white/[.03] p-3">
+              <div key={k} className="rounded-2xl border border-line bg-fg/[.03] p-3">
                 <div className="text-[10px] font-semibold uppercase tracking-wider text-muted">{k}</div>
                 <div className="mt-0.5 text-sm font-bold">{v}</div>
               </div>
@@ -134,7 +134,7 @@ export default async function TrainerProfilePage({ params }: { params: Promise<{
             ) : (
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div className="flex items-start gap-3">
-                  <Lock className="mt-0.5 text-lime" size={18} />
+                  <Lock className="mt-0.5 text-brand" size={18} />
                   <div>
                     <h2 className="font-bold">Phone & email hidden</h2>
                     <p className="text-sm text-muted">
@@ -207,7 +207,7 @@ function Tags({ title, items, lime }: { title: string; items: string[]; lime?: b
     <div>
       <h2 className="mb-2 text-sm font-bold">{title}</h2>
       <div className="flex flex-wrap gap-1.5">
-        {items.map((i) => <span key={i} className={lime ? "chip-lime" : "chip"}>{i}</span>)}
+        {items.map((i) => <span key={i} className={lime ? "chip-brand" : "chip"}>{i}</span>)}
       </div>
     </div>
   );

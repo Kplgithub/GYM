@@ -38,8 +38,8 @@ export function SettingsForm({ s }: { s: PricingSettings }) {
         </div>
         <span className="relative mt-1 inline-flex shrink-0">
           <input type="checkbox" name="pricingEnabled" defaultChecked={s.pricingEnabled} className="peer sr-only" />
-          <span className="h-7 w-12 rounded-full bg-zinc-700 transition peer-checked:bg-lime" />
-          <span className="absolute left-1 top-1 h-5 w-5 rounded-full bg-white transition peer-checked:translate-x-5 peer-checked:bg-black" />
+          <span className="h-7 w-12 rounded-full bg-slate-300 transition peer-checked:bg-brand" />
+          <span className="absolute left-1 top-1 h-5 w-5 rounded-full bg-white transition peer-checked:translate-x-5 peer-checked:bg-white" />
         </span>
       </label>
       <div className="grid gap-4 sm:grid-cols-2">

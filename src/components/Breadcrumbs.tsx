@@ -9,7 +9,7 @@ export function Breadcrumbs({ items }: { items: { name: string; href: string }[]
         {items.map((i, idx) => (
           <span key={i.href} className="flex items-center gap-1.5">
             {idx > 0 && <span>/</span>}
-            {idx === items.length - 1 ? <span className="text-soft">{i.name}</span> : <Link href={i.href} className="hover:text-white">{i.name}</Link>}
+            {idx === items.length - 1 ? <span className="text-soft">{i.name}</span> : <Link href={i.href} className="hover:text-fg">{i.name}</Link>}
           </span>
         ))}
       </nav>

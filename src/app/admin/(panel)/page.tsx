@@ -40,7 +40,7 @@ export default async function AdminHome() {
       </PageTitle>
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         {cards.map(([l, v, sub]) => (
-          <div key={l} className="card p-5">
+          <div key={l} className="card border-t-4 border-t-brand p-5">
             <div className="text-xs uppercase tracking-wider text-muted">{l}</div>
             <div className="h-display mt-1 text-2xl sm:text-3xl">{v}</div>
             {sub && <div className="text-xs text-muted">{sub}</div>}
@@ -53,7 +53,7 @@ export default async function AdminHome() {
           <Table head={["Name", "City", "Status", "Joined"]}>
             {recentTrainers.map((t) => (
               <tr key={t.id}>
-                <Td><Link href={`/trainers/${t.slug}`} target="_blank" className="hover:text-lime">{t.fullName}</Link></Td>
+                <Td><Link href={`/trainers/${t.slug}`} target="_blank" className="hover:text-brand">{t.fullName}</Link></Td>
                 <Td className="text-muted">{t.city ?? "—"}</Td>
                 <Td>{t.onboardingComplete ? "Complete" : "In progress"}</Td>
                 <Td className="text-muted">{timeAgo(t.createdAt)}</Td>

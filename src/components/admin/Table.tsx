@@ -16,10 +16,10 @@ export function Table({ head, children }: { head: string[]; children: React.Reac
   return (
     <div className="card overflow-x-auto">
       <table className="w-full min-w-[720px] text-left text-sm">
-        <thead className="border-b border-line text-xs uppercase tracking-wider text-muted">
+        <thead className="border-b border-line bg-slate-50 text-xs uppercase tracking-wider text-muted">
           <tr>{head.map((h) => <th key={h} className="px-4 py-3 font-semibold">{h}</th>)}</tr>
         </thead>
-        <tbody className="divide-y divide-line/70">{children}</tbody>
+        <tbody className="divide-y divide-line/70 [&>tr:hover]:bg-slate-50/70">{children}</tbody>
       </table>
     </div>
   );
@@ -30,7 +30,7 @@ export function Td({ children, className = "" }: { children?: React.ReactNode; c
 }
 
 export function Pill({ on, yes, no }: { on: boolean; yes: string; no: string }) {
-  return <span className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${on ? "bg-lime/15 text-lime" : "bg-white/5 text-muted"}`}>{on ? yes : no}</span>;
+  return <span className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${on ? "bg-brand/15 text-brand" : "bg-fg/5 text-muted"}`}>{on ? yes : no}</span>;
 }
 
 export function ActionBtn({ action, id, op, label, extra, danger }: { action: (fd: FormData) => Promise<void>; id: string; op?: string; label: string; extra?: Record<string, string>; danger?: boolean }) {
@@ -39,7 +39,7 @@ export function ActionBtn({ action, id, op, label, extra, danger }: { action: (f
       <input type="hidden" name="id" value={id} />
       {op && <input type="hidden" name="op" value={op} />}
       {extra && Object.entries(extra).map(([k, v]) => <input key={k} type="hidden" name={k} value={v} />)}
-      <button className={`rounded-lg px-2 py-1 text-xs font-medium ${danger ? "text-red-300 hover:bg-red-500/10" : "text-soft hover:bg-white/10"}`}>{label}</button>
+      <button className={`rounded-lg px-2 py-1 text-xs font-medium ${danger ? "text-red-600 hover:bg-red-50" : "text-brand hover:bg-brand/10"}`}>{label}</button>
     </form>
   );
 }

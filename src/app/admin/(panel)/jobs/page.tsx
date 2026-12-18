@@ -35,7 +35,7 @@ export default async function AdminJobs({ searchParams }: { searchParams: Promis
       <Table head={["Job", "Gym", "Location", "Salary", "Applicants", "Status", "Actions"]}>
         {rows.map((j) => (
           <tr key={j.id}>
-            <Td><Link href={`/jobs/${j.slug}`} target="_blank" className="font-semibold hover:text-lime">{j.title}</Link><div className="text-xs text-muted">{timeAgo(j.createdAt)}{j.isPaid ? " · paid" : ""}</div></Td>
+            <Td><Link href={`/jobs/${j.slug}`} target="_blank" className="font-semibold hover:text-brand">{j.title}</Link><div className="text-xs text-muted">{timeAgo(j.createdAt)}{j.isPaid ? " · paid" : ""}</div></Td>
             <Td className="text-muted">{j.gym.name}</Td>
             <Td className="text-xs text-muted">{locationLine(j.area, j.city)}</Td>
             <Td className="text-xs">{salaryRange(j.salaryMin, j.salaryMax)}</Td>

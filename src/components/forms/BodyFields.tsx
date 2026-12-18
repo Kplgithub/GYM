@@ -28,10 +28,10 @@ export function BodyFields({ value = {} }: { value?: Body }) {
           <input className="input" id="weightKg" name="weightKg" type="number" step="0.1" inputMode="decimal" value={w} onChange={(e) => setW(e.target.value)} placeholder="78" required />
         </div>
       </div>
-      <div className="flex items-center justify-between rounded-2xl border border-lime/30 bg-lime/5 p-4">
+      <div className="flex items-center justify-between rounded-2xl border border-brand/30 bg-brand/5 p-4">
         <div>
           <p className="text-xs font-semibold uppercase tracking-wider text-muted">Your BMI (auto)</p>
-          <p className="h-display text-3xl text-lime">{bmi ?? "—"}</p>
+          <p className="h-display text-3xl text-brand">{bmi ?? "—"}</p>
         </div>
         <p className="text-sm text-soft">{bmiLabel(bmi)}</p>
       </div>

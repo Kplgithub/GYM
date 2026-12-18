@@ -14,7 +14,7 @@ export default async function AdminSettings() {
         <section className="card p-6">
           <h2 className="mb-4 font-bold">Pricing</h2>
           {!razorpayConfigured() && (
-            <p className="mb-4 rounded-xl bg-ember/10 px-4 py-3 text-sm text-orange-200 ring-1 ring-ember/30">
+            <p className="mb-4 rounded-xl bg-ember/10 px-4 py-3 text-sm text-orange-800 ring-1 ring-ember/30">
               Razorpay keys are not set (RAZORPAY_KEY_ID / RAZORPAY_KEY_SECRET). Add them before turning pricing on in production.
             </p>
           )}

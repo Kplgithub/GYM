@@ -4,7 +4,7 @@ import Image from "next/image";
 export function Photo({ src, alt, className, priority, sizes }: { src?: string | null; alt: string; className?: string; priority?: boolean; sizes?: string }) {
   if (!src)
     return (
-      <div className={`grid place-items-center bg-gradient-to-br from-zinc-800 to-zinc-900 text-3xl font-black text-zinc-600 ${className ?? ""}`} aria-label={alt}>
+      <div className={`grid place-items-center bg-gradient-to-br from-slate-100 to-slate-200 text-4xl font-black text-slate-400 ${className ?? ""}`} aria-label={alt}>
         {alt.slice(0, 1).toUpperCase()}
       </div>
     );

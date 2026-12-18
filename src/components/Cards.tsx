@@ -6,10 +6,10 @@ import { cmToFeet, locationLine, salaryRange, timeAgo } from "@/lib/format";
 
 export function OpenToWorkBadge({ small }: { small?: boolean }) {
   return (
-    <span className={`inline-flex items-center gap-1.5 rounded-full bg-lime font-bold uppercase tracking-wide text-black ${small ? "px-2 py-0.5 text-[10px]" : "px-3 py-1 text-xs"}`}>
+    <span className={`inline-flex items-center gap-1.5 rounded-full bg-work font-bold uppercase tracking-wide text-white shadow-sm ${small ? "px-2 py-0.5 text-[10px]" : "px-3 py-1 text-xs"}`}>
       <span className="relative flex h-2 w-2">
-        <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-black/40" />
-        <span className="relative inline-flex h-2 w-2 rounded-full bg-black" />
+        <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-white/60" />
+        <span className="relative inline-flex h-2 w-2 rounded-full bg-white" />
       </span>
       Open to work
     </span>
@@ -35,21 +35,21 @@ type TrainerCardData = {
 
 export function TrainerCard({ t, priority }: { t: TrainerCardData; priority?: boolean }) {
   return (
-    <Link href={`/trainers/${t.slug}`} className="group card flex flex-col overflow-hidden transition hover:-translate-y-0.5 hover:border-lime/50">
+    <Link href={`/trainers/${t.slug}`} className="group card flex flex-col overflow-hidden transition hover:-translate-y-0.5 hover:border-brand/50">
       <div className="relative aspect-[4/5]">
         <Photo src={t.profilePhoto} alt={`${t.fullName} gym trainer`} priority={priority} className="h-full w-full transition duration-500 group-hover:scale-[1.03]" sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 280px" />
-        <div className="absolute inset-x-0 bottom-0 h-2/3 bg-gradient-to-t from-black via-black/50 to-transparent" />
+        <div className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-black/85 via-black/30 to-transparent" />
         {t.openToWork && (
           <div className="absolute left-3 top-3">
             <OpenToWorkBadge small />
           </div>
         )}
         <div className="absolute inset-x-0 bottom-0 p-4">
-          <h3 className="flex items-center gap-1.5 text-lg font-bold leading-tight">
+          <h3 className="flex items-center gap-1.5 text-lg font-bold leading-tight text-white">
             {t.fullName}
-            {t.isVerified && <BadgeCheck size={16} className="text-lime" aria-label="Verified" />}
+            {t.isVerified && <BadgeCheck size={16} className="text-sky-300" aria-label="Verified" />}
           </h3>
-          <p className="mt-0.5 flex items-center gap-1 text-xs text-soft">
+          <p className="mt-0.5 flex items-center gap-1 text-xs text-white/80">
             <MapPin size={12} /> {locationLine(t.area, t.city)}
           </p>
         </div>
@@ -72,7 +72,7 @@ export function TrainerCard({ t, priority }: { t: TrainerCardData; priority?: bo
 
 function Stat({ label, value }: { label: string; value: string }) {
   return (
-    <div className="rounded-xl bg-white/[.04] py-2">
+    <div className="rounded-xl bg-fg/[.04] py-2">
       <div className="text-sm font-bold">{value}</div>
       <div className="text-[10px] uppercase tracking-wider text-muted">{label}</div>
     </div>
@@ -97,17 +97,17 @@ type JobCardData = {
 
 export function JobCard({ j }: { j: JobCardData }) {
   return (
-    <Link href={`/jobs/${j.slug}`} className="group card flex gap-4 p-4 transition hover:border-lime/50 sm:p-5">
+    <Link href={`/jobs/${j.slug}`} className="group card flex gap-4 p-4 transition hover:border-brand/50 sm:p-5">
       <Photo src={j.gym.logo} alt={j.gym.name} className="h-14 w-14 shrink-0 rounded-xl" sizes="56px" />
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-start justify-between gap-2">
           <div className="min-w-0">
-            <h3 className="truncate font-bold group-hover:text-lime">{j.title}</h3>
+            <h3 className="truncate font-bold group-hover:text-brand">{j.title}</h3>
             <p className="flex items-center gap-1 text-sm text-soft">
-              {j.gym.name} {j.gym.isVerified && <BadgeCheck size={14} className="text-lime" />}
+              {j.gym.name} {j.gym.isVerified && <BadgeCheck size={14} className="text-brand" />}
             </p>
           </div>
-          <span className="chip-lime">{salaryRange(j.salaryMin, j.salaryMax).replace(" / month", "/mo")}</span>
+          <span className="chip-brand">{salaryRange(j.salaryMin, j.salaryMax).replace(" / month", "/mo")}</span>
         </div>
         <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted">
           <span className="flex items-center gap-1"><MapPin size={12} /> {locationLine(j.area, j.city)}</span>

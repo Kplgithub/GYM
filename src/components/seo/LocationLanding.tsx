@@ -116,7 +116,7 @@ export async function LocationLanding({ kind, segs }: { kind: Kind; segs: string
           <h2 className="h-display mb-4 text-2xl">{l.citySlug ? `Areas in ${l.city}` : `Cities in ${l.state}`}</h2>
           <div className="flex flex-wrap gap-2">
             {children.map((c) => (
-              <Link key={c.slug} href={`${childBase}/${c.slug}`} className="chip hover:border-lime/60 hover:text-white">
+              <Link key={c.slug} href={`${childBase}/${c.slug}`} className="chip hover:border-brand/60 hover:text-fg">
                 {kind === "jobs" ? "Jobs" : "Trainers"} in {c.name}
               </Link>
             ))}

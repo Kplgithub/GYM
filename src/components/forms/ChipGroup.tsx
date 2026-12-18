@@ -5,7 +5,7 @@ export function ChipGroup({ name, options, selected = [] }: { name: string; opti
       {options.map((o) => (
         <label key={o} className="cursor-pointer">
           <input type="checkbox" name={name} value={o} defaultChecked={selected.includes(o)} className="peer sr-only" />
-          <span className="inline-flex rounded-full border border-line px-3 py-1.5 text-sm text-soft transition peer-checked:border-lime peer-checked:bg-lime/15 peer-checked:text-lime peer-focus-visible:ring-2 peer-focus-visible:ring-lime/50 hover:border-zinc-500">
+          <span className="inline-flex rounded-full border border-line px-3 py-1.5 text-sm text-soft transition peer-checked:border-brand peer-checked:bg-brand/15 peer-checked:text-brand peer-focus-visible:ring-2 peer-focus-visible:ring-brand/50 hover:border-slate-400">
             {o}
           </span>
         </label>

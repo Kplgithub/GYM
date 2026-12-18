@@ -5,17 +5,16 @@ import { Plus, Sparkles } from "lucide-react";
 import { requireGym } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { expireOldJobs } from "@/lib/access";
-import { GymNav } from "@/components/gym/GymNav";
 import { Empty } from "@/components/Empty";
 import { locationLine, timeAgo } from "@/lib/format";
 
 export const metadata: Metadata = { title: "Gym dashboard", robots: { index: false } };
 
 const STATUS: Record<string, [string, string]> = {
-  ACTIVE: ["Live", "bg-lime/15 text-lime"],
-  PENDING_PAYMENT: ["Payment pending", "bg-ember/15 text-orange-200"],
-  CLOSED: ["Closed", "bg-white/10 text-muted"],
-  EXPIRED: ["Expired", "bg-white/10 text-muted"],
+  ACTIVE: ["Live", "bg-brand/15 text-brand"],
+  PENDING_PAYMENT: ["Payment pending", "bg-ember/15 text-orange-800"],
+  CLOSED: ["Closed", "bg-fg/10 text-muted"],
+  EXPIRED: ["Expired", "bg-fg/10 text-muted"],
 };
 
 export default async function GymHome({ searchParams }: { searchParams: Promise<{ welcome?: string }> }) {
@@ -33,11 +32,10 @@ export default async function GymHome({ searchParams }: { searchParams: Promise<
   const nearby = await db.trainerProfile.count({ where: { citySlug: gym.citySlug, onboardingComplete: true, openToWork: true } });
 
   return (
-    <div className="container-x py-10">
-      <GymNav active="/gym" />
+    <div className="mx-auto w-full max-w-6xl px-4 py-6 sm:px-8 sm:py-10">
       {welcome && (
-        <div className="mb-6 flex items-center gap-3 rounded-2xl border border-lime/40 bg-lime/10 p-4 text-sm">
-          <Sparkles className="shrink-0 text-lime" size={18} /> {gym.name} is registered. Post your first vacancy to start receiving trainer applications.
+        <div className="mb-6 flex items-center gap-3 rounded-2xl border border-brand/40 bg-brand/10 p-4 text-sm">
+          <Sparkles className="shrink-0 text-brand" size={18} /> {gym.name} is registered. Post your first vacancy to start receiving trainer applications.
         </div>
       )}
       <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
@@ -66,7 +64,7 @@ export default async function GymHome({ searchParams }: { searchParams: Promise<
       ) : (
         <div className="space-y-3">
           {jobs.map((j) => (
-            <Link key={j.id} href={`/gym/jobs/${j.id}`} className="card flex flex-wrap items-center justify-between gap-3 p-4 hover:border-lime/50 sm:p-5">
+            <Link key={j.id} href={`/gym/jobs/${j.id}`} className="card flex flex-wrap items-center justify-between gap-3 p-4 hover:border-brand/50 sm:p-5">
               <div>
                 <h3 className="font-bold">{j.title}</h3>
                 <p className="text-sm text-muted">{locationLine(j.area, j.city)} · posted {timeAgo(j.createdAt)}{j.expiresAt && j.status === "ACTIVE" ? ` · live till ${j.expiresAt.toLocaleDateString("en-IN")}` : ""}</p>

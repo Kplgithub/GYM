@@ -83,21 +83,21 @@ export const getAdmin = cache(async () => {
   return user;
 });
 
-export async function requireUser(role?: Role) {
+export async function requireUser(role?: Role, next?: string) {
   const user = await getUser();
-  if (!user) redirect("/login");
+  if (!user) redirect(next ? `/login?next=${encodeURIComponent(next)}` : "/login");
   if (role && user.role !== role) redirect("/dashboard");
   return user;
 }
 
-export async function requireTrainer() {
-  const user = await requireUser("TRAINER");
+export async function requireTrainer(next?: string) {
+  const user = await requireUser("TRAINER", next);
   if (!user.trainer) redirect("/trainer/onboarding");
   return { user, trainer: user.trainer };
 }
 
-export async function requireGym() {
-  const user = await requireUser("GYM");
+export async function requireGym(next?: string) {
+  const user = await requireUser("GYM", next);
   if (!user.gym) redirect("/gym/onboarding");
   return { user, gym: user.gym };
 }

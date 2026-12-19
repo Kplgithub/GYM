@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { BadgeCheck, Briefcase, Clock, MapPin } from "lucide-react";
+import { BadgeCheck, Briefcase, Clock, MapPin, Navigation } from "lucide-react";
 import { Photo } from "./Photo";
 import { EMPLOYMENT_LABEL } from "@/lib/constants";
 import { cmToFeet, locationLine, salaryRange, timeAgo } from "@/lib/format";
@@ -95,9 +95,9 @@ type JobCardData = {
   gym: { name: string; logo: string | null; isVerified: boolean };
 };
 
-export function JobCard({ j }: { j: JobCardData }) {
+export function JobCard({ j, href, distance }: { j: JobCardData; href?: string; distance?: string }) {
   return (
-    <Link href={`/jobs/${j.slug}`} className="group card flex gap-4 p-4 transition hover:border-brand/50 sm:p-5">
+    <Link href={href ?? `/jobs/${j.slug}`} className="group card flex gap-4 p-4 transition hover:border-brand/50 sm:p-5">
       <Photo src={j.gym.logo} alt={j.gym.name} className="h-14 w-14 shrink-0 rounded-xl" sizes="56px" />
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-start justify-between gap-2">
@@ -114,9 +114,45 @@ export function JobCard({ j }: { j: JobCardData }) {
           <span className="flex items-center gap-1"><Briefcase size={12} /> {EMPLOYMENT_LABEL[j.employmentType]}</span>
           <span className="flex items-center gap-1"><Clock size={12} /> {timeAgo(j.publishedAt ?? j.createdAt)}</span>
           {j.experienceMin > 0 && <span>{j.experienceMin}+ yrs exp</span>}
+          {distance && <span className="flex items-center gap-1 font-semibold text-work"><Navigation size={12} /> {distance}</span>}
         </div>
       </div>
     </Link>
   );
 }
 
+
+type GymCardData = {
+  slug: string;
+  name: string;
+  logo: string | null;
+  coverPhoto: string | null;
+  area: string | null;
+  city: string | null;
+  isVerified: boolean;
+  facilities: string[];
+  _count?: { jobs: number };
+};
+
+export function GymCard({ g, distance }: { g: GymCardData; distance?: string }) {
+  const open = g._count?.jobs ?? 0;
+  return (
+    <Link href={`/gyms/${g.slug}`} className="group card flex flex-col overflow-hidden transition hover:-translate-y-0.5 hover:border-brand/50">
+      <div className="relative">
+        <Photo src={g.coverPhoto} alt={g.name} className="aspect-[16/7] w-full transition duration-500 group-hover:scale-[1.02]" sizes="(max-width: 768px) 100vw, 400px" />
+        {open > 0 && <span className="absolute right-3 top-3 rounded-full bg-work px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-white shadow">Hiring</span>}
+      </div>
+      <div className="flex items-start gap-3 p-4">
+        <Photo src={g.logo} alt={`${g.name} logo`} className="-mt-9 h-14 w-14 shrink-0 rounded-2xl border-4 border-white bg-white shadow" sizes="56px" />
+        <div className="min-w-0 flex-1">
+          <h3 className="flex items-center gap-1.5 truncate font-bold group-hover:text-brand">{g.name} {g.isVerified && <BadgeCheck size={15} className="text-brand" />}</h3>
+          <p className="mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted">
+            <span className="flex items-center gap-1"><MapPin size={12} /> {locationLine(g.area, g.city)}</span>
+            {distance && <span className="flex items-center gap-1 font-semibold text-work"><Navigation size={12} /> {distance}</span>}
+          </p>
+          {g.facilities.length > 0 && <p className="mt-2 line-clamp-1 text-xs text-soft">{g.facilities.slice(0, 4).join(" · ")}</p>}
+        </div>
+      </div>
+    </Link>
+  );
+}

@@ -17,6 +17,10 @@ const nextConfig: NextConfig = {
       },
     },
   },
+  async redirects() {
+    // Trainer search pages are private now (gyms see trainers after login). Old SEO URLs point to city job pages.
+    return [{ source: "/gym-trainers/:path*", destination: "/gym-trainer-jobs/:path*", permanent: true }];
+  },
   async headers() {
     return [
       {

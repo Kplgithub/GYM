@@ -117,6 +117,9 @@ model TrainerProfile {
   createdAt          DateTime        @default(now())
   updatedAt          DateTime        @updatedAt
 
+  hiredAt            DateTime?
+  hiredByGymId       String?
+  conversations      Conversation[]
   photos       TrainerPhoto[]
   applications Application[]
 
@@ -167,6 +170,9 @@ model GymProfile {
   createdAt          DateTime @default(now())
   updatedAt          DateTime @updatedAt
 
+  lat                Float?
+  lng                Float?
+  conversations      Conversation[]
   jobs Job[]
 
   @@index([stateSlug, citySlug, areaSlug])
@@ -271,4 +277,33 @@ model OtpCode {
 
   @@index([phone, purpose, createdAt])
   @@index([ip, createdAt])
+}
+
+/// Direct chat between a gym and a trainer. Only a gym can start one.
+model Conversation {
+  id            String         @id @default(cuid())
+  gymId         String
+  gym           GymProfile     @relation(fields: [gymId], references: [id], onDelete: Cascade)
+  trainerId     String
+  trainer       TrainerProfile @relation(fields: [trainerId], references: [id], onDelete: Cascade)
+  lastMessageAt DateTime       @default(now())
+  gymReadAt     DateTime?
+  trainerReadAt DateTime?
+  createdAt     DateTime       @default(now())
+  messages      Message[]
+
+  @@unique([gymId, trainerId])
+  @@index([trainerId, lastMessageAt])
+  @@index([gymId, lastMessageAt])
+}
+
+model Message {
+  id             String       @id @default(cuid())
+  conversationId String
+  conversation   Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  fromGym        Boolean
+  body           String
+  createdAt      DateTime     @default(now())
+
+  @@index([conversationId, createdAt])
 }

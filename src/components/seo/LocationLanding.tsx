@@ -49,7 +49,6 @@ export async function LocationLanding({ kind, segs }: { kind: Kind; segs: string
   if (!l) notFound();
   const place = placeName(l);
   const where = { stateSlug: l.stateSlug, ...(l.citySlug ? { citySlug: l.citySlug } : {}), ...(l.areaSlug ? { areaSlug: l.areaSlug } : {}) };
-  const other: Kind = kind === "jobs" ? "trainers" : "jobs";
 
   const [jobs, trainers, , children] = await Promise.all([
     kind === "jobs" ? db.job.findMany({ where: { ...activeJobWhere(), ...where }, include: jobCardInclude, orderBy: { publishedAt: "desc" }, take: 30 }) : [],
@@ -97,8 +96,8 @@ export async function LocationLanding({ kind, segs }: { kind: Kind; segs: string
           <Link href={kind === "jobs" ? "/signup?role=trainer" : "/signup?role=gym"} className="btn-primary btn-sm">
             {kind === "jobs" ? "Create trainer profile" : "Post a vacancy"}
           </Link>
-          <Link href={`${BASE[other]}/${segs.join("/")}`} className="btn-ghost btn-sm">
-            {kind === "jobs" ? `Trainers in ${place}` : `Jobs in ${place}`} <ArrowRight size={14} />
+          <Link href="/signup?role=gym" className="btn-ghost btn-sm">
+            Hiring in {place}? Register your gym <ArrowRight size={14} />
           </Link>
         </div>
       </header>

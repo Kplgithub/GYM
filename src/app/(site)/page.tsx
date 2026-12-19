@@ -3,16 +3,16 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import {
   Activity, ArrowRight, BadgeCheck, Bike, Building2, Camera, Dumbbell, Flame, HeartPulse, IndianRupee, Lock, MapPin, Medal,
-  Search, Send, ShieldCheck, Sparkles, Timer, Trophy, Users, Zap,
+  MessagesSquare, Navigation, Search, Send, ShieldCheck, Sparkles, Timer, Trophy, Users, Zap,
 } from "lucide-react";
 import { db } from "@/lib/db";
 import { getSettings } from "@/lib/settings";
-import { activeJobWhere, publicTrainerWhere } from "@/lib/access";
-import { jobCardInclude, trainerCardSelect } from "@/lib/search";
+import { activeJobWhere } from "@/lib/access";
+import { jobCardInclude } from "@/lib/search";
 import { POPULAR_CITIES } from "@/lib/india";
 import { slugify } from "@/lib/slug";
 import { HeroSearch } from "@/components/HeroSearch";
-import { JobCard, OpenToWorkBadge, TrainerCard } from "@/components/Cards";
+import { JobCard, OpenToWorkBadge } from "@/components/Cards";
 import { PricingCards } from "@/components/PricingCards";
 import { JsonLd } from "@/components/JsonLd";
 import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/site";
@@ -67,20 +67,19 @@ const CERTS: [string, string][] = [
 
 const FAQ = [
   ["Is it free for trainers to join?", "Yes. Creating your trainer profile with photos, body stats and location is completely free."],
-  ["How do gyms contact trainers?", "When a trainer applies to a gym's job post, the gym sees the trainer's full profile including phone number, WhatsApp and email."],
+  ["How do gyms contact trainers?", "Gyms log in and message trainers who are open to work directly. When a trainer applies to a job, the gym also sees the full profile with phone, WhatsApp and email."],
   ["What does Open to work mean?", "Trainers who are currently looking for a job switch on the Open to work badge so gyms know they're available right now."],
   ["Which cities are covered?", "Every state and city in India. Trainers and gyms add their exact area so local hiring is fast."],
-  ["Can a gym search trainers without posting a job?", "Yes. Gyms can browse and filter trainers by area, specialization and experience. Contact details unlock once the gym has a live job post."],
-  ["Is my phone number public?", "No. Your phone and email are never shown on the public website. Only gyms you apply to, or gyms with a live job post, can see them."],
+  ["Are trainer and gym profiles public?", "No. Profiles are private. Only logged-in gyms see trainers who are open to work, and only logged-in trainers see gyms and their jobs."],
+  ["What happens when I get hired?", "When a gym marks you as hired, your profile leaves Open to work and your current plan ends. To look for a job again, turn Open to work back on with a new plan."],
+  ["Is my phone number public?", "No. Your phone and email are never shown on the website. Only logged-in gyms you apply to, or gyms that can message you, see them."],
 ];
 
 export default async function Home() {
-  const [s, trainers, jobs] = await Promise.all([
+  const [s, jobs] = await Promise.all([
     getSettings(),
-    db.trainerProfile.findMany({ where: { ...(await publicTrainerWhere()), openToWork: true }, select: trainerCardSelect, orderBy: [{ isVerified: "desc" }, { updatedAt: "desc" }], take: 8 }),
     db.job.findMany({ where: activeJobWhere(), include: jobCardInclude, orderBy: { publishedAt: "desc" }, take: 6 }),
   ]);
-  const hero = trainers.filter((t) => t.profilePhoto).slice(0, 3);
 
   return (
     <>
@@ -106,15 +105,7 @@ export default async function Home() {
           <div className="relative mx-auto hidden h-[500px] w-full max-w-lg sm:block" aria-hidden>
             <div className="dots absolute inset-6 rounded-[2.5rem] bg-navy" />
             <div className="absolute -right-4 top-10 h-40 w-40 rounded-full bg-brand/30 blur-3xl" />
-            {hero.length >= 2 ? (
-              hero.map((t, i) => (
-                <div key={t.id} className={`absolute w-56 ${["left-0 top-12 -rotate-6", "right-0 top-4 rotate-6", "left-1/2 top-36 -translate-x-1/2"][i]}`}>
-                  <TrainerCard t={t} priority />
-                </div>
-              ))
-            ) : (
-              <MockCards />
-            )}
+            <MockCards />
             <div className="card absolute -left-2 bottom-6 flex items-center gap-3 px-4 py-3">
               <span className="grid h-9 w-9 place-items-center rounded-full bg-work/10 text-work"><BadgeCheck size={18} /></span>
               <div className="text-xs"><b className="block text-sm text-fg">Phone stays private</b><span className="text-muted">Shared only with gyms</span></div>
@@ -189,14 +180,32 @@ export default async function Home() {
         </div>
       </section>
 
-      {/* 6. Open to work trainers */}
+      {/* 6. Inside the app */}
       <section className="container-x pb-20">
-        <Head eyebrow="Available now" title="Trainers open to work" link={{ href: "/trainers?open=1", label: "View all trainers" }} />
-        {trainers.length ? (
-          <div className="grid grid-cols-2 gap-3 sm:gap-5 md:grid-cols-3 lg:grid-cols-4">{trainers.map((t) => <TrainerCard key={t.id} t={t} />)}</div>
-        ) : (
-          <p className="card p-8 text-center text-muted">Trainers are joining every day. <Link className="link" href="/signup?role=trainer">Be the first in your city.</Link></p>
-        )}
+        <Head eyebrow="After you log in" title="Everything happens inside your private portal" sub="Profiles are never public. Trainers and gyms see each other only after logging in." />
+        <div className="grid gap-4 md:grid-cols-3">
+          {([
+            ["/images/site/coaching.webp", Navigation, "Jobs near you first", "Trainers allow location and see the nearest gym jobs on top, plus a separate tab with every gym."],
+            ["/images/trainers/physique-m-2.webp", MessagesSquare, "Gyms message trainers directly", "Gyms see only trainers who are open to work, open their full profile and start a chat in one tap."],
+            ["/images/site/gym-owners.webp", BadgeCheck, "Mark hired, done", "When a gym marks a trainer as hired, the profile leaves Open to work automatically."],
+          ] as [string, typeof Dumbbell, string, string][]).map(([img, I, t, d]) => (
+            <div key={t} className="card group overflow-hidden">
+              <div className="relative aspect-[16/10] overflow-hidden bg-slate-200">
+                <Image src={img} alt="" fill unoptimized sizes="(max-width: 768px) 100vw, 400px" className="object-cover transition duration-700 group-hover:scale-105" />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent" />
+                <span className="absolute bottom-3 left-3 grid h-10 w-10 place-items-center rounded-xl bg-white text-brand shadow"><I size={18} /></span>
+              </div>
+              <div className="p-5">
+                <h3 className="font-bold">{t}</h3>
+                <p className="mt-1 text-sm text-muted">{d}</p>
+              </div>
+            </div>
+          ))}
+        </div>
+        <div className="mt-6 flex flex-wrap justify-center gap-3">
+          <Link href="/signup?role=trainer" className="btn-primary">Join as trainer <ArrowRight size={16} /></Link>
+          <Link href="/signup?role=gym" className="btn-ghost">Register your gym</Link>
+        </div>
       </section>
 
       {/* 7. Profile showcase */}
@@ -336,7 +345,7 @@ export default async function Home() {
             <p className="mt-4 text-muted">Post one vacancy and trainers from your area apply with their photos, stats and contact details. Shortlist, call and hire from one dashboard.</p>
             <div className="mt-7 flex flex-wrap gap-3">
               <Link href="/signup?role=gym" className="btn-primary">Register your gym <ArrowRight size={16} /></Link>
-              <Link href="/trainers" className="btn-ghost">Browse trainers</Link>
+              <Link href="/login" className="btn-ghost">Gym log in</Link>
             </div>
           </div>
           <div>

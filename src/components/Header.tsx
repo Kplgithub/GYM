@@ -4,7 +4,7 @@ import { HeaderAuth } from "./HeaderAuth";
 
 const NAV = [
   { href: "/jobs", label: "Gym Jobs" },
-  { href: "/trainers", label: "Find Trainers" },
+  { href: "/#how-it-works", label: "How it works" },
   { href: "/locations", label: "Cities" },
   { href: "/pricing", label: "Pricing" },
 ];

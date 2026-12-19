@@ -23,6 +23,7 @@ export default async function TrainerHome({ searchParams }: { searchParams: Prom
   const live = !settings.pricingEnabled || premium;
   const visible = live && trainer.openToWork && !trainer.isHidden;
 
+  const hiredBy = trainer.hiredByGymId && !trainer.openToWork ? await db.gymProfile.findUnique({ where: { id: trainer.hiredByGymId }, select: { name: true } }) : null;
   const [apps, jobs] = await Promise.all([
     db.application.count({ where: { trainerId: trainer.id } }),
     db.job.findMany({
@@ -40,6 +41,12 @@ export default async function TrainerHome({ searchParams }: { searchParams: Prom
           <Sparkles className="shrink-0 text-brand" size={18} /> Your profile is ready! {live ? "Gyms can now discover you." : "Go premium to make it visible to gyms and start applying."}
         </div>
       )}
+      {hiredBy && (
+        <div className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-work/10 p-4 text-sm ring-1 ring-work/25">
+          <p className="text-emerald-900"><b>Congratulations! {hiredBy.name} marked you as hired.</b> Your profile is no longer open to work{settings.pricingEnabled ? " and your premium plan has ended" : ""}.</p>
+          <span className="text-emerald-900">{settings.pricingEnabled ? "Looking again? Take premium and turn Open to work on." : "Looking again? Turn Open to work on below."}</span>
+        </div>
+      )}
       <div className="grid gap-6 lg:grid-cols-3">
         <div className="card self-start overflow-hidden lg:col-span-1">
           <div className="relative aspect-[4/3]">
@@ -54,7 +61,7 @@ export default async function TrainerHome({ searchParams }: { searchParams: Prom
               <p className="text-sm text-muted">{locationLine(trainer.area, trainer.city, trainer.state)}</p>
             </div>
             <div className="flex flex-wrap gap-2">
-              <Link href={`/trainers/${trainer.slug}`} className="btn-ghost btn-sm">View public profile</Link>
+              <Link href={`/trainers/${trainer.slug}`} className="btn-ghost btn-sm">Preview my profile</Link>
               <Link href="/trainer/profile" className="btn-ghost btn-sm">Edit</Link>
             </div>
           </div>
@@ -109,7 +116,7 @@ export default async function TrainerHome({ searchParams }: { searchParams: Prom
               <div className="h-display text-3xl">{apps}</div>
               <div className="text-sm text-muted">Applications sent</div>
             </Link>
-            <Link href="/jobs" className="card p-5 hover:border-brand/50">
+            <Link href="/trainer/jobs" className="card p-5 hover:border-brand/50">
               <div className="h-display text-3xl">{jobs.length}</div>
               <div className="text-sm text-muted">New jobs in {trainer.city}</div>
             </Link>
@@ -118,7 +125,7 @@ export default async function TrainerHome({ searchParams }: { searchParams: Prom
           <div>
             <div className="mb-3 flex items-center justify-between">
               <h2 className="font-bold">Jobs near you</h2>
-              <Link href={`/jobs?state=${trainer.stateSlug ?? ""}&city=${trainer.citySlug ?? ""}`} className="link text-sm">See all</Link>
+              <Link href="/trainer/jobs" className="link text-sm">See all</Link>
             </div>
             <div className="space-y-3">
               {jobs.length ? jobs.map((j) => <JobCard key={j.id} j={j} />) : <p className="text-sm text-muted">No open jobs in your city yet. We&apos;ll show them here as gyms post.</p>}

@@ -20,12 +20,7 @@ export function TrainerFilters({ v, action = "/trainers" }: { v: Vals; action?: 
         <option value="MALE">Male</option>
         <option value="FEMALE">Female</option>
       </select>
-      <div className="flex items-center gap-2">
-        <label className="flex flex-1 items-center gap-2 text-sm text-soft">
-          <input type="checkbox" name="open" value="1" defaultChecked={v.open === "1"} className="h-4 w-4 accent-brand" /> Open to work
-        </label>
-        <button className="btn-primary btn-sm" aria-label="Apply filters"><SlidersHorizontal size={14} /> Go</button>
-      </div>
+      <button className="btn-primary btn-sm" aria-label="Apply filters"><SlidersHorizontal size={14} /> Search</button>
     </form>
   );
 }
@@ -33,6 +28,7 @@ export function TrainerFilters({ v, action = "/trainers" }: { v: Vals; action?: 
 export function JobFilters({ v, action = "/jobs" }: { v: Vals; action?: string }) {
   return (
     <form action={action} className="card grid gap-3 p-4 sm:grid-cols-2 lg:grid-cols-6">
+      <KeepLocation v={v} />
       <input className="input lg:col-span-2" name="q" defaultValue={v.q} placeholder="Job title or gym name" />
       <StateSelect value={v.state} />
       <input className="input" name="city" defaultValue={v.city} placeholder="City" />
@@ -51,6 +47,18 @@ export function JobFilters({ v, action = "/jobs" }: { v: Vals; action?: string }
         <button className="btn-primary btn-sm" aria-label="Apply filters"><SlidersHorizontal size={14} /></button>
       </div>
     </form>
+  );
+}
+
+/** Keeps ?lat=&lng= (nearby sorting) when filters are submitted. */
+function KeepLocation({ v }: { v: Vals }) {
+  const r = v as Record<string, string | undefined>;
+  if (!r.lat || !r.lng) return null;
+  return (
+    <>
+      <input type="hidden" name="lat" value={r.lat} />
+      <input type="hidden" name="lng" value={r.lng} />
+    </>
   );
 }
 

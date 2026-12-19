@@ -46,14 +46,15 @@ export async function searchTrainers(f: TrainerFilters) {
     ...(f.spec ? { specializations: { has: f.spec } } : {}),
     ...(f.gender === "MALE" || f.gender === "FEMALE" ? { gender: f.gender } : {}),
     ...(Number(f.exp) > 0 ? { experienceYears: { gte: Number(f.exp) } } : {}),
-    ...(f.open === "1" ? { openToWork: true } : {}),
+    // Gyms only ever see trainers who are open to work.
+    openToWork: true,
     ...(f.q ? { OR: [{ fullName: { contains: f.q, mode: "insensitive" } }, { headline: { contains: f.q, mode: "insensitive" } }] } : {}),
   };
   const [items, total] = await Promise.all([
     db.trainerProfile.findMany({
       where,
       select: trainerCardSelect,
-      orderBy: [{ openToWork: "desc" }, { isVerified: "desc" }, { updatedAt: "desc" }],
+      orderBy: [{ isVerified: "desc" }, { updatedAt: "desc" }],
       skip: (page - 1) * PAGE_SIZE,
       take: PAGE_SIZE,
     }),

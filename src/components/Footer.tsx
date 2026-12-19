@@ -2,14 +2,14 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowUpRight, BadgeCheck, Building2, ChevronDown, Dumbbell, Mail, MapPin } from "lucide-react";
 import { POPULAR_CITIES, STATES } from "@/lib/india";
-import { SPECIALIZATIONS } from "@/lib/constants";
+import { ROLE_TYPES } from "@/lib/constants";
 import { slugify } from "@/lib/slug";
 import { CONTACT_EMAIL, SITE_NAME } from "@/lib/site";
 import { Logo } from "./Logo";
 
 const COLS: { title: string; links: [string, string][] }[] = [
   { title: "Trainers", links: [["Find gym jobs", "/jobs"], ["Create free profile", "/signup?role=trainer"], ["Trainer premium", "/pricing"], ["Log in", "/login"]] },
-  { title: "Gyms", links: [["Search trainers", "/trainers"], ["Open to work", "/trainers?open=1"], ["Post a vacancy", "/signup?role=gym"], ["Register gym", "/signup?role=gym"]] },
+  { title: "Gyms", links: [["Register gym", "/signup?role=gym"], ["Post a vacancy", "/signup?role=gym"], ["How it works", "/#how-it-works"], ["Gym log in", "/login"]] },
   { title: "Company", links: [["About", "/about"], ["Contact", "/contact"], ["Locations", "/locations"], ["Pricing", "/pricing"]] },
 ];
 
@@ -134,15 +134,15 @@ export function Footer() {
         <ChipRow title="Gym trainer jobs by city">
           {POPULAR_CITIES.map((c) => <Link key={c.city} className={CHIP} href={`/gym-trainer-jobs/${slugify(c.state)}/${slugify(c.city)}`}><MapPin size={11} className="text-brand" /> {c.city}</Link>)}
         </ChipRow>
-        <ChipRow title="Hire trainers by specialization">
-          {SPECIALIZATIONS.slice(0, 14).map((s) => <Link key={s} className={CHIP} href={`/trainers?spec=${encodeURIComponent(s)}`}>{s}</Link>)}
+        <ChipRow title="Gym jobs by role">
+          {ROLE_TYPES.map((s) => <Link key={s} className={CHIP} href={`/jobs?role=${encodeURIComponent(s)}`}>{s}</Link>)}
         </ChipRow>
         <details className="group">
           <summary className="flex w-fit cursor-pointer list-none items-center gap-2 text-[11px] font-bold uppercase tracking-[0.18em] text-brand">
-            Trainers by state <ChevronDown size={14} className="transition group-open:rotate-180" />
+            Jobs by state <ChevronDown size={14} className="transition group-open:rotate-180" />
           </summary>
           <div className="mt-3 flex flex-wrap gap-2">
-            {STATES.map((s) => <Link key={s} className={CHIP} href={`/gym-trainers/${slugify(s)}`}>{s}</Link>)}
+            {STATES.map((s) => <Link key={s} className={CHIP} href={`/gym-trainer-jobs/${slugify(s)}`}>{s}</Link>)}
           </div>
         </details>
       </div>

@@ -1,5 +1,7 @@
 "use server";
 
+import { markTrainerHired } from "@/lib/hire";
+import { parseLatLng } from "@/lib/geo";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
@@ -47,6 +49,7 @@ export async function saveGymProfile(_: FormState, fd: FormData): Promise<FormSt
   const d = p.data;
   const pincode = str(fd.get("pincode"));
   if (pincode && !/^\d{6}$/.test(pincode)) return { error: "Pincode must be 6 digits" };
+  const pin = parseLatLng(String(fd.get("lat") || ""), String(fd.get("lng") || ""));
   try {
     const logoFile = fd.get("logo");
     const coverFile = fd.get("coverPhoto");
@@ -63,6 +66,7 @@ export async function saveGymProfile(_: FormState, fd: FormData): Promise<FormSt
       memberCount: int(fd.get("memberCount")),
       establishedYear: int(fd.get("establishedYear")),
       onboardingComplete: true,
+      ...(pin ? { lat: pin.lat, lng: pin.lng } : {}),
       ...(logo ? { logo } : {}),
       ...(coverPhoto ? { coverPhoto } : {}),
     };
@@ -173,5 +177,6 @@ export async function setApplicationStatus(fd: FormData) {
   const app = await db.application.findFirst({ where: { id, job: { gymId: gym.id } } });
   if (!app) return;
   await db.application.update({ where: { id }, data: { status: status as "HIRED" } });
+  if (status === "HIRED") await markTrainerHired(gym.id, app.trainerId);
   revalidatePath(`/gym/jobs/${app.jobId}`);
 }

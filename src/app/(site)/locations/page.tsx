@@ -24,9 +24,8 @@ export default function LocationsPage() {
               </h2>
               <ul className="space-y-1.5 text-sm">
                 {INDIA[s].map((c) => (
-                  <li key={c} className="flex justify-between gap-2 text-muted">
+                  <li key={c} className="text-muted">
                     <Link className="hover:text-fg" href={`/gym-trainer-jobs/${ss}/${slugify(c)}`}>Jobs in {c}</Link>
-                    <Link className="hover:text-fg" href={`/gym-trainers/${ss}/${slugify(c)}`}>Trainers</Link>
                   </li>
                 ))}
               </ul>

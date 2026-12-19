@@ -6,6 +6,7 @@ import { saveGymProfile } from "@/app/actions/gym";
 import { FACILITIES } from "@/lib/constants";
 import { ChipGroup } from "../forms/ChipGroup";
 import { LocationFields } from "../forms/LocationFields";
+import { PinLocation } from "../forms/PinLocation";
 import { ImagePicker } from "../forms/ImagePicker";
 import { SubmitButton } from "../SubmitButton";
 import { FormMessage } from "../FormMessage";
@@ -70,6 +71,7 @@ export function GymForm({ g, mode, defaults }: { g: GymProfile | null; mode: "on
           <input className="input" id="address" name="address" defaultValue={g?.address ?? ""} placeholder="Shop no., building, street" required />
         </div>
         <LocationFields value={g ?? {}} />
+        <PinLocation lat={g?.lat} lng={g?.lng} />
       </section>
 
       <section className="grid gap-4 sm:grid-cols-2">

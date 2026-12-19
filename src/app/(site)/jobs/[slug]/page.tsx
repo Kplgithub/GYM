@@ -66,7 +66,7 @@ export default async function JobPage({ params }: { params: Promise<{ slug: stri
   else if (application) applyBox = <p className="rounded-xl bg-brand/10 p-3 text-sm text-brand ring-1 ring-brand/30">You applied {timeAgo(application.createdAt)} · status: <b>{APPLICATION_STATUS_LABEL[application.status]}</b></p>;
   else if (!user) applyBox = (
     <div className="space-y-2">
-      <Link href={`/signup?role=trainer`} className="btn-primary w-full">Create trainer profile to apply</Link>
+      <Link href={`/signup?role=trainer`} className="btn-primary w-full">Sign up free to apply</Link>
       <Link href={`/login?next=/jobs/${j.slug}`} className="btn-ghost w-full">I already have an account</Link>
     </div>
   );
@@ -100,9 +100,13 @@ export default async function JobPage({ params }: { params: Promise<{ slug: stri
               <div>
                 <h1 className="h-display text-2xl sm:text-4xl">{j.title}</h1>
                 <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted">
-                  <Link href={`/gyms/${j.gym.slug}`} className="flex items-center gap-1 font-semibold text-soft hover:text-brand">
-                    {j.gym.name} {j.gym.isVerified && <BadgeCheck size={14} className="text-brand" />}
-                  </Link>
+                  {user ? (
+                    <Link href={`/gyms/${j.gym.slug}`} className="flex items-center gap-1 font-semibold text-soft hover:text-brand">
+                      {j.gym.name} {j.gym.isVerified && <BadgeCheck size={14} className="text-brand" />}
+                    </Link>
+                  ) : (
+                    <span className="flex items-center gap-1 font-semibold text-soft">{j.gym.name} {j.gym.isVerified && <BadgeCheck size={14} className="text-brand" />}</span>
+                  )}
                   <span className="flex items-center gap-1"><MapPin size={14} /> {locationLine(j.area, j.city, j.state)}</span>
                   <span>Posted {timeAgo(j.publishedAt ?? j.createdAt)}</span>
                 </p>
@@ -169,7 +173,7 @@ export default async function JobPage({ params }: { params: Promise<{ slug: stri
             datePosted: (j.publishedAt ?? j.createdAt).toISOString(),
             validThrough: j.expiresAt?.toISOString(),
             employmentType: j.employmentType === "FREELANCE" ? "CONTRACTOR" : j.employmentType,
-            hiringOrganization: { "@type": "Organization", name: j.gym.name, sameAs: j.gym.website || `${SITE_URL}/gyms/${j.gym.slug}`, logo: imageUrl(j.gym.logo) },
+            hiringOrganization: { "@type": "Organization", name: j.gym.name, sameAs: j.gym.website || SITE_URL, logo: imageUrl(j.gym.logo) },
             jobLocation: {
               "@type": "Place",
               address: { "@type": "PostalAddress", streetAddress: j.gym.address ?? undefined, addressLocality: j.area ? `${j.area}, ${j.city}` : j.city, addressRegion: j.state, postalCode: j.gym.pincode ?? undefined, addressCountry: "IN" },

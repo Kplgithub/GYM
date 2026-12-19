@@ -1,19 +1,18 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { cache } from "react";
-import { BadgeCheck, AtSign, Lock, Mail, MapPin, MessageCircle, Phone } from "lucide-react";
+import { ArrowLeft, AtSign, BadgeCheck, Lock, Mail, MapPin, MessageCircle, MessageSquare, Phone } from "lucide-react";
 import { db } from "@/lib/db";
 import { getAdmin, getUser } from "@/lib/auth";
 import { getSettings } from "@/lib/settings";
 import { gymCanSeeContacts, isPremium } from "@/lib/access";
 import { Gallery } from "@/components/trainer/Gallery";
 import { OpenToWorkBadge, TrainerCard } from "@/components/Cards";
-import { Breadcrumbs } from "@/components/Breadcrumbs";
-import { JsonLd } from "@/components/JsonLd";
+import { startConversation } from "@/app/actions/messages";
+import { HireButton } from "@/components/gym/HireButton";
 import { EMPLOYMENT_LABEL, GENDER_LABEL } from "@/lib/constants";
 import { age, bmiLabel, cmToFeet, locationLine, salaryRange } from "@/lib/format";
-import { imageUrl } from "@/lib/site";
 import { trainerCardSelect } from "@/lib/search";
 
 const getTrainer = cache((slug: string) =>
@@ -25,36 +24,33 @@ async function isPublic(t: NonNullable<Awaited<ReturnType<typeof getTrainer>>>) 
   return t.onboardingComplete && !t.isHidden && !t.user.isBlocked && (!s.pricingEnabled || isPremium(t));
 }
 
-export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
-  const t = await getTrainer((await params).slug);
-  if (!t) return {};
-  const pub = await isPublic(t);
-  const where = locationLine(t.area, t.city);
-  const title = `${t.fullName} — Gym Trainer in ${where || "India"}`;
-  const description = `${t.fullName} is a ${t.experienceYears}+ year ${t.specializations.slice(0, 2).join(" & ") || "fitness"} trainer in ${locationLine(t.area, t.city, t.state)}. Height ${cmToFeet(t.heightCm)}, weight ${t.weightKg ?? "—"} kg, BMI ${t.bmi ?? "—"}.`;
-  return {
-    title,
-    description,
-    alternates: { canonical: `/trainers/${t.slug}` },
-    robots: pub ? undefined : { index: false },
-    openGraph: { title, description, type: "profile", images: t.profilePhoto ? [imageUrl(t.profilePhoto)!] : undefined },
-  };
-}
+export const metadata: Metadata = { title: "Trainer profile", robots: { index: false } };
 
 export default async function TrainerProfilePage({ params }: { params: Promise<{ slug: string }> }) {
-  const t = await getTrainer((await params).slug);
-  if (!t) notFound();
+  const { slug } = await params;
   const [user, admin, s] = await Promise.all([getUser(), getAdmin(), getSettings()]);
+  if (!user && !admin) redirect(`/login?next=${encodeURIComponent(`/trainers/${slug}`)}`);
+  const t = await getTrainer(slug);
+  if (!t) notFound();
   const owner = user?.trainer?.id === t.id;
   const gym = user?.role === "GYM" ? user.gym : null;
-  const applied = gym ? await db.application.findFirst({ where: { trainerId: t.id, job: { gymId: gym.id } }, include: { job: true } }) : null;
+  const [applied, convo] = gym
+    ? await Promise.all([
+        db.application.findFirst({ where: { trainerId: t.id, job: { gymId: gym.id } }, include: { job: true } }),
+        db.conversation.findUnique({ where: { gymId_trainerId: { gymId: gym.id, trainerId: t.id } }, select: { id: true } }),
+      ])
+    : [null, null];
   const pub = await isPublic(t);
-  if (!pub && !owner && !admin && !applied) notFound();
+  // Gyms browse only open-to-work trainers; they keep access to trainers who applied, they messaged, or they hired.
+  const gymAccess = !!gym && ((pub && t.openToWork) || !!applied || !!convo || t.hiredByGymId === gym.id);
+  if (!owner && !admin && !gymAccess) notFound();
+  const gymUnlocked = gym ? await gymCanSeeContacts(gym) : false;
 
-  const canSeeContact =
-    owner || !!admin || (gym ? (await gymCanSeeContacts(gym)) || (!!applied && (!s.pricingEnabled || applied.job.isPaid)) : false);
+  const canSeeContact = owner || !!admin || (gym ? gymUnlocked || (!!applied && (!s.pricingEnabled || applied.job.isPaid)) : false);
+  const canMessage = !!gym && (gymUnlocked || !!convo || (!!applied && (!s.pricingEnabled || applied.job.isPaid)));
+  const hiredHere = !!gym && t.hiredByGymId === gym.id;
 
-  const images = [t.profilePhoto, ...t.photos.map((p) => p.url)].filter(Boolean) as string[];
+  const images = [...new Set([t.profilePhoto, ...t.photos.map((p) => p.url)].filter(Boolean) as string[])];
   const years = age(t.dateOfBirth);
   const stats: [string, string][] = [
     ["Height", t.heightCm ? `${t.heightCm} cm · ${cmToFeet(t.heightCm)}` : "—"],
@@ -67,9 +63,9 @@ export default async function TrainerProfilePage({ params }: { params: Promise<{
     ["Experience", `${t.experienceYears} years`],
   ];
 
-  const similar = t.citySlug
+  const similar = gym && t.citySlug
     ? await db.trainerProfile.findMany({
-        where: { citySlug: t.citySlug, id: { not: t.id }, onboardingComplete: true, isHidden: false, ...(s.pricingEnabled ? { premiumUntil: { gt: new Date() } } : {}) },
+        where: { citySlug: t.citySlug, id: { not: t.id }, onboardingComplete: true, isHidden: false, openToWork: true, ...(s.pricingEnabled ? { premiumUntil: { gt: new Date() } } : {}) },
         select: trainerCardSelect,
         take: 4,
         orderBy: { openToWork: "desc" },
@@ -77,16 +73,13 @@ export default async function TrainerProfilePage({ params }: { params: Promise<{
     : [];
 
   return (
-    <div className="container-x py-8">
-      <Breadcrumbs
-        items={[
-          { name: "Home", href: "/" },
-          { name: "Trainers", href: "/trainers" },
-          ...(t.stateSlug && t.state ? [{ name: t.state, href: `/gym-trainers/${t.stateSlug}` }] : []),
-          ...(t.citySlug && t.city ? [{ name: t.city, href: `/gym-trainers/${t.stateSlug}/${t.citySlug}` }] : []),
-          { name: t.fullName, href: `/trainers/${t.slug}` },
-        ]}
-      />
+    <div className="mx-auto w-full max-w-6xl px-4 py-6 sm:px-8 sm:py-10">
+      {gym && <Link href="/trainers" className="mb-4 inline-flex items-center gap-1 text-sm text-muted hover:text-fg"><ArrowLeft size={14} /> All trainers</Link>}
+      {owner && (
+        <p className="mb-6 rounded-xl bg-sky-50 px-4 py-3 text-sm text-sky-800 ring-1 ring-sky-200">
+          This is how gyms see your profile. <Link className="link" href="/trainer/profile">Edit profile</Link>
+        </p>
+      )}
       {!pub && (owner || admin) && (
         <p className="mb-6 rounded-xl bg-ember/10 px-4 py-3 text-sm text-orange-800 ring-1 ring-ember/30">
           This profile is not visible to gyms yet. {owner && s.pricingEnabled && !isPremium(t) && <Link className="link" href="/trainer/premium">Activate Premium</Link>}
@@ -120,6 +113,24 @@ export default async function TrainerProfilePage({ params }: { params: Promise<{
             ))}
           </div>
 
+          {gym && (
+            <div className="flex flex-wrap gap-2">
+              {canMessage ? (
+                <form action={startConversation}>
+                  <input type="hidden" name="trainerId" value={t.id} />
+                  <button className="btn-primary"><MessageSquare size={16} /> {convo ? "Open chat" : "Message trainer"}</button>
+                </form>
+              ) : (
+                <Link href="/gym/jobs/new" className="btn-primary"><MessageSquare size={16} /> Post a job to message</Link>
+              )}
+              {hiredHere ? (
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-work/10 px-4 py-2 text-sm font-bold text-work"><BadgeCheck size={16} /> Hired by you</span>
+              ) : (
+                <HireButton trainerId={t.id} name={t.fullName.split(" ")[0]} />
+              )}
+            </div>
+          )}
+
           <div className="card space-y-4 p-5">
             {canSeeContact ? (
               <>
@@ -138,11 +149,11 @@ export default async function TrainerProfilePage({ params }: { params: Promise<{
                   <div>
                     <h2 className="font-bold">Phone & email hidden</h2>
                     <p className="text-sm text-muted">
-                      {gym ? "Post a job to unlock trainer contact details." : "Gyms can see contact details after registering and posting a job."}
+                      Post a job to unlock trainer contact details.
                     </p>
                   </div>
                 </div>
-                <Link href={gym ? "/gym/jobs/new" : "/signup?role=gym"} className="btn-primary btn-sm">{gym ? "Post a job" : "Hire this trainer"}</Link>
+                <Link href="/gym/jobs/new" className="btn-primary btn-sm">Post a job</Link>
               </div>
             )}
           </div>
@@ -178,25 +189,6 @@ export default async function TrainerProfilePage({ params }: { params: Promise<{
         </section>
       )}
 
-      {pub && (
-        <JsonLd
-          data={{
-            "@context": "https://schema.org",
-            "@type": "ProfilePage",
-            mainEntity: {
-              "@type": "Person",
-              name: t.fullName,
-              jobTitle: t.headline || "Gym Trainer",
-              image: imageUrl(t.profilePhoto),
-              height: t.heightCm ? { "@type": "QuantitativeValue", value: t.heightCm, unitCode: "CMT" } : undefined,
-              weight: t.weightKg ? { "@type": "QuantitativeValue", value: t.weightKg, unitCode: "KGM" } : undefined,
-              knowsAbout: t.specializations,
-              knowsLanguage: t.languages,
-              address: { "@type": "PostalAddress", addressLocality: t.city, addressRegion: t.state, addressCountry: "IN" },
-            },
-          }}
-        />
-      )}
     </div>
   );
 }
